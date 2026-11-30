@@ -1,0 +1,18 @@
+[package]
+name = "cryptz-mackeystates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Key state management for cryptz MAC"
+
+[lib]
+name = "mackeystates"
+path = "mackeystates.rs"
+
+[dependencies]
+common.workspace = true
+mac.workspace = true
+
+[dev-dependencies]
+hmacsha256.workspace = true

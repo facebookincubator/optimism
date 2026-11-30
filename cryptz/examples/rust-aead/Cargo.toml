@@ -1,0 +1,13 @@
+[package]
+name = "cryptz-rust-aead-example"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+aeadconstants = { package = "cryptz-aeadconstants", path = "../../rust/aead/aeadconstants" }
+aeadcrypto = { package = "cryptz-aeadcrypto", path = "../../rust/aead/aeadcrypto" }
+aeadcryptofactory = { package = "cryptz-aeadcryptofactory", path = "../../rust/aead/aeadcryptofactory" }
+structs = { package = "cryptz-structs", path = "../../rust/structs" }
+getrandom = "0.3"
+zeroize = "1.9"

@@ -1,0 +1,18 @@
+[package]
+name = "cryptz-aeadkeystates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Key state management for cryptz AEAD"
+
+[lib]
+name = "aeadkeystates"
+path = "aeadkeystates.rs"
+
+[dependencies]
+aead.workspace = true
+common.workspace = true
+
+[dev-dependencies]
+aes256gcm.workspace = true

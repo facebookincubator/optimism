@@ -1,0 +1,131 @@
+X25519 ECDH Specification
+=========================
+
+Overview
+--------
+X25519 is an Elliptic Curve Diffie-Hellman (ECDH) function on Curve25519,
+as defined in RFC 7748. It allows two parties to derive a shared secret
+from their respective key pairs.
+
+
+Constants
+---------
+  Private key size:    32 bytes (256 bits)
+  Public key size:     32 bytes (256 bits)
+  Shared secret size:  32 bytes (256 bits)
+
+
+API
+---
+See ecdh_spec.txt for the generic ECDH interface contract.
+
+  make() -> unique_ptr<Ecdh>
+    Constructs an X25519 ECDH instance.
+    Returns nullptr on failure.
+
+  generateKeyPair(sk, pk) -> bool
+    - sk must be exactly 32 bytes
+    - pk must be exactly 32 bytes
+    - Returns false on failure
+
+  dh(sk, pk, sharedSecret) -> bool
+    - sk must be exactly 32 bytes
+    - pk must be exactly 32 bytes
+    - sharedSecret must be exactly 32 bytes
+    - Returns false on failure
+
+  publicFromPrivate(sk, pk) -> bool
+    - sk must be exactly 32 bytes
+    - pk must be exactly 32 bytes
+    - Returns false on failure
+
+
+Security Properties
+-------------------
+- Private keys must be kept secret.
+- Implementations should be constant-time to prevent side-channel attacks.
+- Shared secret must be cleansed after use.
+
+
+Test Vectors
+------------
+RFC 7748, Section 6.1 (Alice and Bob X25519 DH exchange):
+
+  Alice private:
+    77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a
+  Alice public:
+    8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a
+  Bob private:
+    5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb
+  Bob public:
+    de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f
+  Shared secret:
+    4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742
+
+
+Tests
+-----
+The following tests should be written for any X25519 ECDH implementation.
+
+1. Basic generateKeyPair + dh round-trip
+   - Generate two key pairs (Alice and Bob).
+   - Alice computes dh(aliceSk, bobPk, sharedSecret1).
+   - Bob computes dh(bobSk, alicePk, sharedSecret2).
+   - Assert sharedSecret1 == sharedSecret2.
+
+2. RFC 7748 Section 6.1 test vector -- Alice DH with Bob's public key
+   - Load Alice's private key and Bob's public key from the test vectors.
+   - Compute dh(aliceSk, bobPk, sharedSecret).
+   - Assert sharedSecret matches the expected shared secret.
+
+3. RFC 7748 Section 6.1 test vector -- Bob DH with Alice's public key
+   - Load Bob's private key and Alice's public key from the test vectors.
+   - Compute dh(bobSk, alicePk, sharedSecret).
+   - Assert sharedSecret matches the expected shared secret (same as test 2).
+
+4. RFC 7748 Section 6.1 -- publicFromPrivate matches expected public keys
+   - Compute publicFromPrivate(aliceSk, pk) and assert pk == alicePk.
+   - Compute publicFromPrivate(bobSk, pk) and assert pk == bobPk.
+
+5. Corruption detection -- bad private key
+   - Generate a key pair and compute dh(sk, pk, sharedSecret).
+   - For each byte position in sk, flip one bit and compute dh again.
+   - Assert that a different shared secret is produced.
+
+6. Corruption detection -- bad public key
+   - Generate a key pair and compute dh(sk, pk, sharedSecret).
+   - For each byte position in pk, flip one bit and compute dh again.
+   - Assert that a different shared secret is produced.
+
+7. Wrong private key size rejected
+   - Attempt dh() with sk of 16, 31, and 33 bytes.
+   - Assert that dh() returns false.
+
+8. Wrong public key size rejected
+   - Attempt dh() with pk of 16, 31, and 33 bytes.
+   - Assert that dh() returns false.
+
+9. Wrong shared secret buffer size rejected
+    - Attempt dh() with sharedSecret buffer of 16, 31, and 33 bytes.
+    - Assert that dh() returns false.
+
+10. publicFromPrivate deterministic
+    - Compute publicFromPrivate() twice with the same private key.
+    - Assert both outputs are identical.
+
+11. generateKeyPair produces different keys on each call
+    - Call generateKeyPair() twice.
+    - Assert the two private keys differ (randomness check).
+
+12. DH is deterministic
+    - Compute dh() twice with the same sk and pk.
+    - Assert both shared secrets are identical.
+
+13. Different keypairs produce different shared secrets
+    - Generate two independent key pairs (A and B) and two more (C and D).
+    - Compute dh(A_sk, B_pk) and dh(C_sk, D_pk).
+    - Assert the shared secrets differ.
+
+14. publicFromPrivate wrong sizes rejected
+    - Attempt publicFromPrivate() with sk of 16, 31, 33 bytes -> false.
+    - Attempt publicFromPrivate() with pk of 16, 31, 33 bytes -> false.

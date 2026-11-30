@@ -1,0 +1,294 @@
+HPKE-X25519-SHA256-AES128GCM Specification
+============================================
+
+Overview
+--------
+HPKE-X25519-SHA256-AES128GCM is a Hybrid Public Key Encryption (HPKE) suite
+as defined in RFC 9180. It combines:
+
+  KEM:  DHKEM(X25519, HKDF-SHA256) (KEM ID: 0x0020)
+  KDF:  HKDF-SHA256               (KDF ID: 0x0001)
+  AEAD: AES-128-GCM               (AEAD ID: 0x0001)
+
+It provides single-shot public key encryption in Base mode (mode_base = 0x00),
+where a sender encrypts to a receiver's public key without pre-shared keys or
+authentication of the sender.
+
+
+Constants
+---------
+  Public key size:     32 bytes (X25519)
+  Private key size:    32 bytes (X25519)
+  Encapsulated size:   32 bytes (X25519 KEM enc)
+  AEAD key size:       16 bytes (AES-128)
+  AEAD nonce size:     12 bytes
+  AEAD tag size:       16 bytes
+  Ciphertext size:     plaintext size + 16 bytes (tag is appended)
+
+  Suite IDs:
+    kem_id  = 0x0020  (DHKEM(X25519, HKDF-SHA256))
+    kdf_id  = 0x0001  (HKDF-SHA256)
+    aead_id = 0x0001  (AES-128-GCM)
+
+
+Algorithm
+---------
+The single-shot Base mode HPKE seal and open operations are composed of
+three stages: KEM encapsulation/decapsulation, key schedule derivation,
+and AEAD encryption/decryption.
+
+Labeled KDF helpers (used throughout with the appropriate suite_id):
+
+  LabeledExtract(salt, label, ikm):
+    labeled_ikm = concat("HPKE-v1", suite_id, label, ikm)
+    return HKDF-Extract(salt, labeled_ikm)
+
+  LabeledExpand(prk, label, info, L):
+    labeled_info = concat(I2OSP(L, 2), "HPKE-v1", suite_id, label, info)
+    return HKDF-Expand(prk, labeled_info, L)
+
+Stage 1 -- KEM (DHKEM(X25519, HKDF-SHA256)):
+  Uses kem_suite_id for LabeledExtract/LabeledExpand.
+
+  kem_suite_id = concat("KEM", I2OSP(kem_id, 2))
+
+  ExtractAndExpand(dh, kem_context):
+    eae_prk = LabeledExtract("", "eae_prk", dh)
+    shared_secret = LabeledExpand(eae_prk, "shared_secret",
+                                  kem_context, 32)   # Nsecret = 32
+    return shared_secret
+
+  Encap(pkR):
+    skE, pkE = GenerateKeyPair()           # ephemeral X25519 keypair
+    dh = X25519(skE, pkR)                  # 32-byte DH shared secret
+    enc = SerializePublicKey(pkE)          # 32 bytes
+    kem_context = concat(enc, SerializePublicKey(pkR))
+    shared_secret = ExtractAndExpand(dh, kem_context)
+    return shared_secret, enc
+
+  Decap(enc, skR):
+    pkE = DeserializePublicKey(enc)
+    dh = X25519(skR, pkE)
+    kem_context = concat(enc, SerializePublicKey(pk(skR)))
+    shared_secret = ExtractAndExpand(dh, kem_context)
+    return shared_secret
+
+Stage 2 -- Key Schedule:
+  Uses hpke_suite_id for LabeledExtract/LabeledExpand.
+
+  hpke_suite_id = concat("HPKE",
+                          I2OSP(kem_id, 2),
+                          I2OSP(kdf_id, 2),
+                          I2OSP(aead_id, 2))
+
+  KeySchedule(shared_secret, info):
+    mode = 0x00                            # mode_base
+    psk = ""                               # no pre-shared key
+    psk_id = ""                            # no PSK identifier
+
+    psk_id_hash = LabeledExtract("", "psk_id_hash", psk_id)
+    info_hash = LabeledExtract("", "info_hash", info)
+    key_schedule_context = concat(mode, psk_id_hash, info_hash)
+
+    secret = LabeledExtract(shared_secret, "secret", psk)
+
+    key = LabeledExpand(secret, "key", key_schedule_context, 16)
+    base_nonce = LabeledExpand(secret, "base_nonce",
+                               key_schedule_context, 12)  # Nn = 12
+    return key, base_nonce
+
+Stage 3 -- AEAD (AES-128-GCM):
+
+  Context.Seal(aad, plaintext):
+    nonce = base_nonce                     # seq=0 for single-shot
+    ct = AES-128-GCM.Seal(key, nonce, aad, plaintext)
+    return ct                              # ciphertext || 16-byte tag
+
+  Context.Open(aad, ciphertext):
+    nonce = base_nonce                     # seq=0 for single-shot
+    pt = AES-128-GCM.Open(key, nonce, aad, ciphertext)
+    if authentication fails:
+      zero plaintext buffer
+      return failure
+    return pt
+
+Composed single-shot operations:
+
+  SealBase(pkR, info, aad, plaintext):
+    shared_secret, enc = Encap(pkR)
+    key, base_nonce = KeySchedule(shared_secret, info)
+    ct = AES-128-GCM.Seal(key, base_nonce, aad, plaintext)
+    return enc, ct
+
+  OpenBase(enc, skR, info, aad, ciphertext):
+    shared_secret = Decap(enc, skR)
+    key, base_nonce = KeySchedule(shared_secret, info)
+    pt = AES-128-GCM.Open(key, base_nonce, aad, ciphertext)
+    return pt
+
+
+API
+---
+See hpke_spec.txt for the generic HPKE interface contract.
+
+  make() -> Expected<Hpke>
+    Constructs an HPKE instance for the X25519-SHA256-AES128GCM suite.
+    Returns an error if initialization fails.
+
+  singleShotSealBase(receiverPublicKey, info, aad, plaintext,
+                     encapsulated, ciphertext) -> bool
+    - receiverPublicKey must be exactly 32 bytes
+    - info may be empty
+    - aad may be empty
+    - encapsulated buffer must be exactly 32 bytes
+    - ciphertext buffer must be at least plaintext.size() + 16 bytes
+    - Returns false on failure
+
+  singleShotOpenBase(encapsulated, receiverPrivateKey, info, aad,
+                     ciphertext, plaintext) -> bool
+    - encapsulated must be exactly 32 bytes
+    - receiverPrivateKey must be exactly 32 bytes
+    - info may be empty
+    - aad may be empty
+    - plaintext buffer must be at least ciphertext.size() - 16 bytes
+    - On failure, plaintext is zeroed before returning false
+    - Returns false if decapsulation or authentication fails
+
+
+Security Properties
+-------------------
+- The receiver's private key must be kept secret.
+- The info parameter should uniquely identify the encryption context to
+  ensure domain separation.
+- The aad parameter is authenticated but not encrypted.
+- Each call to singleShotSealBase generates a fresh ephemeral keypair
+  internally, so no nonce management is required by the caller.
+- Decryption must verify the AEAD tag before releasing any plaintext. On
+  authentication failure the plaintext buffer is zeroed.
+- Implementations should be constant-time with respect to key material
+  to prevent side-channel attacks.
+
+
+Tests
+-----
+The following tests should be written for any HPKE-X25519-SHA256-AES128GCM
+implementation.
+
+1. Basic seal/open round-trip
+   - Generate a random X25519 keypair.
+   - Seal a known plaintext with the public key, empty info, and empty AAD.
+   - Open the resulting encapsulated + ciphertext with the private key.
+   - Assert the decrypted output equals the original plaintext.
+
+2. RFC 9180 Test Vector (Base Mode, DHKEM(X25519, HKDF-SHA256),
+   HKDF-SHA256, AES-128-GCM)
+   skRm:         4612c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8ac8
+   pkRm:         3948cfe0ad1ddb695d780e59077195da6c56506b027329794ab02bca80815c4d
+   skEm:         52c4a758a802cd8b936eceea314432798d5baf2d7e9235dc084ab1b9cfa2f736
+   pkEm (enc):   37fda3567bdbd628e88668c3c8d7e97d1d1253b6d4ea6d44c150f741f1bf4431
+   Info:         4f6465206f6e2061204772656369616e2055726e
+   AAD:          436f756e742d30
+   Plaintext:    4265617574792069732074727574682c20747275746820626561757479
+   Ciphertext:   f938558b5d72f1a23810b4be2ab4f84331acc02fc97babc53a52ae8218a355a96d8770ac83d07bea87e13c512a
+   - Seal the plaintext using pkRm, info, and AAD (with skEm as the
+     ephemeral private key).
+   - Assert encapsulated matches pkEm.
+   - Assert ciphertext matches.
+   - Open with skRm, info, and AAD.
+   - Assert the decrypted plaintext matches.
+
+3. Corruption detection -- bad receiver public key
+   - Seal a plaintext with a valid keypair.
+   - For each byte position in the receiver public key, flip one bit and
+     attempt to seal.
+   - Assert that sealing fails or produces ciphertext that cannot be opened.
+
+4. Corruption detection -- bad encapsulated key
+   - Seal a plaintext and obtain encapsulated + ciphertext.
+   - For each byte position in the encapsulated value, flip one bit and
+     attempt to open.
+   - Assert that every single-bit-flipped encapsulated causes open to fail.
+
+5. Corruption detection -- bad ciphertext
+   - Seal a plaintext and obtain encapsulated + ciphertext.
+   - For each byte position in the ciphertext, flip one bit and attempt
+     to open.
+   - Assert that every single-bit-flipped ciphertext causes open to fail.
+
+6. Corruption detection -- bad receiver private key
+   - Seal a plaintext with a valid receiver public key.
+   - For each byte position in the receiver private key, flip one bit and
+     attempt to open.
+   - Assert that every single-bit-flipped private key causes open to fail.
+
+7. Empty plaintext with AAD
+   - Seal with a valid keypair, empty plaintext, and non-empty AAD.
+   - Assert ciphertext is exactly 16 bytes (tag only).
+   - Open and assert success and empty plaintext result.
+   - Flip a bit in the AAD and assert open fails.
+
+8. Empty plaintext and empty AAD
+   - Seal with a valid keypair, empty plaintext, and empty AAD.
+   - Assert ciphertext is exactly 16 bytes (tag only).
+   - Open and assert success.
+
+9. Non-empty plaintext with empty info
+   - Seal a known plaintext with a valid keypair, empty info, and non-empty AAD.
+   - Open and assert the decrypted output equals the original plaintext.
+
+10. Non-empty plaintext with empty AAD
+    - Seal a known plaintext with a valid keypair, non-empty info, and empty AAD.
+    - Open and assert the decrypted output equals the original plaintext.
+
+11. Non-empty plaintext with empty info and empty AAD
+    - Seal a known plaintext with a valid keypair, empty info, and empty AAD.
+    - Open and assert the decrypted output equals the original plaintext.
+
+12. Large plaintext
+    - Seal a plaintext of at least 1 MB.
+    - Open and assert the result matches the original.
+
+13. Wrong receiver public key size rejected
+    - Attempt to seal with a receiver public key that is not 32 bytes
+      (e.g., 16 bytes, 31 bytes, 33 bytes).
+    - Assert that singleShotSealBase returns false.
+
+14. Wrong receiver private key size rejected
+    - Attempt to open with a receiver private key that is not 32 bytes.
+    - Assert that singleShotOpenBase returns false.
+
+15. Wrong encapsulated size rejected
+    - Attempt to open with an encapsulated value that is not 32 bytes.
+    - Assert that singleShotOpenBase returns false.
+
+16. Plaintext zeroed on authentication failure
+    - Seal a plaintext, then corrupt the tag.
+    - Attempt to open into a pre-filled output buffer.
+    - Assert open fails and the output buffer is all zeros.
+
+17. Different receivers produce different ciphertexts
+    - Generate two distinct X25519 keypairs.
+    - Seal the same plaintext with the same info and AAD to both public keys.
+    - Assert the ciphertexts differ.
+
+18. Each seal produces different ciphertexts (ephemeral randomness)
+    - Seal the same plaintext to the same public key with the same info
+      and AAD twice.
+    - Assert the encapsulated values differ.
+    - Assert the ciphertexts differ.
+
+19. Info mismatch causes open failure
+    - Seal with info = "info1".
+    - Attempt to open with info = "info2".
+    - Assert open fails.
+
+20. AAD mismatch causes open failure
+    - Seal with AAD = "aad1".
+    - Attempt to open with AAD = "aad2".
+    - Assert open fails.
+
+21. Ciphertext from one keypair cannot be opened by another
+    - Generate two distinct X25519 keypairs.
+    - Seal a plaintext to keypair A's public key.
+    - Attempt to open with keypair B's private key.
+    - Assert open fails.

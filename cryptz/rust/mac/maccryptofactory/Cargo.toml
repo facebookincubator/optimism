@@ -1,0 +1,24 @@
+[package]
+name = "cryptz-maccryptofactory"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Factory for creating cryptz MAC instances"
+
+[lib]
+name = "maccryptofactory"
+path = "maccryptofactory.rs"
+
+[dependencies]
+common.workspace = true
+hmacsha256.workspace = true
+mac.workspace = true
+macconstants.workspace = true
+maccrypto.workspace = true
+mackeystates.workspace = true
+sivmac.workspace = true
+structs.workspace = true
+
+[dev-dependencies]
+zeroize.workspace = true

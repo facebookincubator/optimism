@@ -1,0 +1,19 @@
+[package]
+name = "cryptz-hmacsha256"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "HMAC-SHA256 MAC implementation for cryptz"
+
+[lib]
+name = "hmacsha256"
+path = "hmacsha256.rs"
+
+[dependencies]
+hmac.workspace = true
+mac.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+hex.workspace = true

@@ -1,0 +1,161 @@
+HKDF-SHA256 Specification
+=========================
+
+Overview
+--------
+HKDF-SHA256 is a key derivation function based on HMAC-SHA-256, as defined in
+RFC 5869. It consists of two stages: Extract and Expand.
+
+Extract takes input keying material (IKM) and an optional salt to produce a
+pseudorandom key (PRK). Expand takes the PRK and context info to produce
+output keying material (OKM) of the desired length.
+
+
+Constants
+---------
+  Hash function:   SHA-256
+  Hash length:     32 bytes (256 bits)
+  Max OKM length:  255 * 32 = 8160 bytes
+
+
+Algorithm
+---------
+  HKDF-Extract(salt, ikm) -> prk:
+    if salt is empty:
+      salt = 0x00 repeated 32 times
+    prk = HMAC-SHA-256(key=salt, message=ikm)
+    return prk
+
+  HKDF-Expand(prk, info, length) -> okm:
+    N = ceil(length / 32)
+    T(0) = empty
+    T(i) = HMAC-SHA-256(key=prk, message=T(i-1) || info || i)   for i = 1..N
+    okm = T(1) || T(2) || ... || T(N), truncated to length bytes
+    return okm
+
+  HKDF(salt, ikm, info, length) -> okm:
+    prk = HKDF-Extract(salt, ikm)
+    okm = HKDF-Expand(prk, info, length)
+    return okm
+
+
+Security Properties
+-------------------
+- The PRK must be kept secret. It has the same security sensitivity as a key.
+- The info parameter should uniquely identify the purpose of the derived key
+  to ensure domain separation.
+- Output length must not exceed 8160 bytes (255 * 32).
+- Salt is recommended but optional. When omitted, a string of 32 zero bytes
+  is used per RFC 5869.
+
+
+Tests
+-----
+The following tests should be written for any HKDF-SHA256 implementation.
+
+1. RFC 5869 Test Vector 1
+   IKM:  0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+   Salt: 000102030405060708090a0b0c
+   Info: f0f1f2f3f4f5f6f7f8f9
+   PRK:  077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5
+   OKM:  3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865
+   - Construct via make(ikm, salt).
+   - Expand with info and length=42.
+   - Assert OKM matches.
+
+2. RFC 5869 Test Vector 2 (empty salt and info)
+   IKM:  0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b
+   Salt: (empty)
+   Info: (empty)
+   PRK:  19ef24a32c717b167f33a91d6f648bdf96596776afdb6377ac434c1c293ccb04
+   OKM:  8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8
+   - Construct via make(ikm, salt) with empty salt.
+   - Expand with empty info and length=42.
+   - Assert OKM matches.
+
+3. RFC 5869 Test Vector 3 (long inputs)
+   IKM:  000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f
+   Salt: 606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeaf
+   Info: b0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+   PRK:  06a6b88c5853361a06104c9ceb35b45cef760014904671014a193f40c15fc244
+   OKM:  b11e398dc80327a1c8e7f78c596a49344f012eda2d4efad8a050cc4c19afa97c59045a99cac7827271cb41c65e590e09da3275600c2f09b8367793a9aca3db71cc30c58179ec3e87c14c01d5c1f3434f1d87
+   - Construct via make(ikm, salt).
+   - Expand with info and length=82.
+   - Assert OKM matches.
+
+4. make(key) expand-only mode
+   - Use the PRK from test vector 1 directly via make(prk).
+   - Expand with the same info and length=42.
+   - Assert OKM matches test vector 1's OKM.
+
+5. Different info produces different output
+   - Construct a KdfExpander from a fixed key.
+   - Expand with info="a" and info="b" to the same length.
+   - Assert the two outputs differ.
+
+6. Different lengths produce consistent prefixes
+   - Construct a KdfExpander from a fixed key and info.
+   - Expand to length=64, then expand to length=32 with the same info.
+   - Assert the first 32 bytes of the 64-byte output equal the 32-byte output.
+
+7. Output length exceeding maximum rejected
+   - Construct a KdfExpander.
+   - Attempt to expand with length=8161 (255 * 32 + 1).
+   - Assert that expand() returns false.
+
+8. Wrong key size rejected for make(key)
+   - Attempt to construct via make(key) with a key that is not 32 bytes
+     (e.g., 16 bytes, 31 bytes, 33 bytes).
+   - Assert that make() returns an error.
+
+9. Zero-length output
+   - Construct a KdfExpander.
+   - Expand with length=0.
+   - Assert that expand() succeeds and produces empty output.
+
+10. Single-byte output
+    - Construct a KdfExpander.
+    - Expand with length=1.
+    - Assert that expand() succeeds and output is 1 byte.
+
+11. Output at hash boundary
+    - Construct a KdfExpander.
+    - Expand with length=32 (exactly one hash block).
+    - Expand with length=33 (one byte into second block).
+    - Assert both succeed and the first 32 bytes are identical.
+
+12. Multi-part info via span<const span> overload
+    - Construct a KdfExpander from a fixed key.
+    - Expand with info passed as a single span containing "ab".
+    - Expand with info passed as two spans: "a" and "b".
+    - Assert both produce identical output.
+
+13. Empty salt equivalent to zero-byte salt
+    - Construct via make(ikm, empty_salt).
+    - Construct via make(ikm, 0x00 * 32).
+    - Expand both with the same info and length.
+    - Assert both produce identical output.
+
+14. Deterministic output
+    - Construct a KdfExpander from a fixed key.
+    - Call expand twice with the same info and length.
+    - Assert both outputs are identical.
+
+15. Expander reusability
+    - Construct a single KdfExpander instance.
+    - Call expand with info="first" and length=32.
+    - Call expand with info="second" and length=64.
+    - Call expand with info="first" and length=32 again.
+    - Assert the first and third outputs are identical.
+    - Assert the first and second outputs differ.
+
+16. Exact max output length succeeds
+    - Construct a KdfExpander.
+    - Expand with length=8160 (255 * 32).
+    - Assert that expand() succeeds and output is exactly 8160 bytes.
+
+17. Large IKM (longer than HMAC block size)
+    - Construct via make(ikm, salt) where IKM is at least 128 bytes.
+    - Expand and assert success.
+    - This exercises the HMAC key-hashing path for keys longer than the
+      64-byte SHA-256 block size.

@@ -1,0 +1,20 @@
+[package]
+name = "cryptz-aeadcrypto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "AEAD encryption API for cryptz"
+
+[lib]
+name = "aeadcrypto"
+path = "aeadcrypto.rs"
+
+[dependencies]
+aeadkeystates.workspace = true
+common.workspace = true
+getrandom.workspace = true
+
+[dev-dependencies]
+aead.workspace = true
+aes256gcm.workspace = true

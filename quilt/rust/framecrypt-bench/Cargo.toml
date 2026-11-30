@@ -1,0 +1,16 @@
+[package]
+name = "framecrypt-bench"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+criterion = "0.8"
+framecrypt = { path = "../framecrypt" }
+zeroize = "1"
+
+[[bench]]
+name = "framecrypt"
+harness = false

@@ -1,0 +1,16 @@
+[package]
+name = "framecrypt-resolver-hpke"
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.88"
+description = "X-Wing HPKE key wrapping for framecrypt"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/facebookincubator/optimism"
+
+[dependencies]
+cryptz-hpke = { path = "../../../../cryptz/rust/primitives/hpke", version = "0.1.1" }
+cryptz-kem = { path = "../../../../cryptz/rust/primitives/kem", version = "0.1.1" }
+cryptz-xwing = { path = "../../../../cryptz/rust/primitives/kem/xwing", version = "0.1.1" }
+framecrypt = { path = "../../framecrypt", version = "0.1.1" }
+thiserror = "2"
+zeroize = "1"

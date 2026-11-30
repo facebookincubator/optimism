@@ -1,0 +1,21 @@
+[package]
+name = "cryptz-aes256gcm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "AES-256-GCM AEAD implementation for cryptz"
+
+[lib]
+name = "aes256gcm"
+path = "aes256gcm.rs"
+
+[dependencies]
+aead.workspace = true
+aes.workspace = true
+aes-gcm.workspace = true
+ghash.workspace = true
+polyval.workspace = true
+
+[dev-dependencies]
+hex.workspace = true

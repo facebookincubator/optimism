@@ -1,0 +1,22 @@
+[package]
+name = "cryptz-xwing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "X-Wing hybrid KEM for cryptz"
+
+[lib]
+name = "xwing"
+path = "xwing.rs"
+
+[dependencies]
+getrandom.workspace = true
+kem.workspace = true
+ml-kem.workspace = true
+sha3.workspace = true
+x25519-dalek.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+hex.workspace = true

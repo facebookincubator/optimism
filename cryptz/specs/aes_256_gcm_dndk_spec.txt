@@ -1,0 +1,131 @@
+AES-256-GCM-DNDK Specification
+==============================
+
+Overview
+--------
+AES-256-GCM-DNDK ("Derive Nonce, Derive Key") is described in the IETF
+Internet-Draft https://datatracker.ietf.org/doc/draft-gueron-cfrg-dndkgcm/;
+it is not a Meta-specific construction. Cryptz exposes it as `aes256gcmdndk`
+using Haberdashery as its backend. It wraps standard AES-256-GCM with a
+per-message key+IV derivation from a large (24-byte) nonce. The initial key is
+never used directly for GCM; instead each message derives its own GCM key and
+12-byte IV from (initialKey, nonce).
+
+The following details and vectors document the Cryptz C++ implementation.
+
+
+Constants
+---------
+  Initial key size: 32 bytes      Nonce size:       24 bytes
+  Derived key size: 32 bytes      Internal IV size: 12 bytes
+  Tag size:         16 bytes      Ciphertext size:  equal to plaintext size
+  MAGIC_BYTE = 0x60
+
+
+Construction
+------------
+Two primitives are used: a raw single-block AES-256 permutation (one 16-byte
+block, no padding) for the derivation, and standard AES-256-GCM for the actual
+AEAD, keyed with the DERIVED key and derived 12-byte IV. The backing primitives
+and the language-specific wrapper conventions are defined by the target
+language's AEAD translator.
+
+Per-message derivation of (derivedKey[32], iv[12]) from (initialKey, nonce[24]).
+This is NOT a standard KDF; reproduce it EXACTLY (constants and byte offsets
+matter). `aes256EncryptBlock` denotes a single 16-byte AES-256 block encryption
+under the given key:
+
+  for i in 0, 1, 2:
+    block = nonce[0..16]            // first 16 bytes of the 24-byte nonce
+    block[15] = MAGIC_BYTE + i      // overwrite byte index 15 with 0x60 + i
+    blocks[i] = aes256EncryptBlock(initialKey, block)
+
+  for j in 0..16:
+    derivedKey[j]      = blocks[1][j] XOR blocks[0][j]
+    derivedKey[16 + j] = blocks[2][j] XOR blocks[0][j]
+
+  iv = 12 zero bytes
+  iv[0..9] = nonce[15..24]          // the remaining 3 IV bytes stay zero
+
+Then run standard AES-256-GCM(derivedKey, iv, aad) as the AEAD. Best-effort zero
+the derivedKey after use.
+
+  make(key) -> Aead                 // key is the 32-byte INITIAL key
+    - fails with InvalidKeySize if key is not 32 bytes
+    - fails with InitFailed     if the backing primitive cannot initialize
+    - otherwise returns a ready AEAD instance
+  nonceSize() = 24, tagSize() = 16.
+
+
+Properties
+----------
+- derivedKey and iv depend only on (initialKey, nonce), NOT on the aad or the
+  plaintext. Therefore the ciphertext is independent of the aad; only the tag
+  depends on the aad (see Vectors 5 and 6, which share a ciphertext but differ in
+  tag). Tests MUST assert this aad-independence property.
+- A (initialKey, nonce) pair should still not be reused across different messages.
+
+
+Known-answer vectors (haberdashery reference; MUST match byte-for-byte; nonces are 24 bytes)
+-------------------------------------------------------------------------------------------
+  Vector 1:
+    Key:        0000000000000000000000000000000000000000000000000000000000000000
+    Nonce:      000000000000000000000000000000000000000000000000
+    AAD:        0000000000000000
+    Plaintext:  0000000000000000
+    Ciphertext: 0acfad6e1f5de5cd
+    Tag:        37dd83b43cb9e0c57e1ff32f23aff55a
+
+  Vector 2:
+    Key:        0100000000000000000000000000000000000000000000000000000000000000
+    Nonce:      000102030405060708090a0b0c0d0e0f1011121314151617
+    AAD:        0100000011
+    Plaintext:  11000001
+    Ciphertext: 7f6e39cc
+    Tag:        b61df0a502c167164e99fa23b7d12b9d
+
+  Vector 3:
+    Key:        01ff000000000000000000000000000000000000000000000000000000000000
+    Nonce:      17161514131211100f0e0d0c0b0a09080706050403020100
+    AAD:        0100000011
+    Plaintext:  11000001
+    Ciphertext: df510e36
+    Tag:        1ab683fd667ebf4456a691f67f390ed5
+
+  Vector 4:
+    Key:        1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef
+    Nonce:      000102030405060708090a0b0c0d0e0f1011121314151617
+    AAD:        aabbccddeeff
+    Plaintext:  deadbeef
+    Ciphertext: 2a8e8088
+    Tag:        fb47056cef3ed0174f9c2fb279c151b9
+
+  Vector 5 (empty AAD):
+    Key:        ac26691099c7538d03aa670a25c13747917e09edd0f7a71844218b4bd0664d3e
+    Nonce:      9a01aa58977d7589e0de2f7eaae921330f215260767c7dc5
+    AAD:        (empty)
+    Plaintext:  828bdfe3ef1fbe
+    Ciphertext: 293c8d9360e186
+    Tag:        6a73237aa6fe2afe89cca8d5bdc7df69
+
+  Vector 6 (same key/nonce/plaintext as Vector 5, with AAD -> same ciphertext, different tag):
+    Key:        ac26691099c7538d03aa670a25c13747917e09edd0f7a71844218b4bd0664d3e
+    Nonce:      9a01aa58977d7589e0de2f7eaae921330f215260767c7dc5
+    AAD:        912fe205339c18
+    Plaintext:  828bdfe3ef1fbe
+    Ciphertext: 293c8d9360e186
+    Tag:        ae9987238abaea27b685fbe151174ac9
+
+  Vector 7:
+    Key:        ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+    Nonce:      0102030405060708090a0b0c0d0e0f101112131415161718
+    AAD:        0011223344
+    Plaintext:  cafebabe
+    Ciphertext: 2d2f0fbf
+    Tag:        0a1f72c6ab6b98fa236688410c10dd7b
+
+
+Tests
+-----
+Cover the standard AEAD test list (with a 24-byte nonce) plus the known-answer
+vectors above and the aad-independence property.

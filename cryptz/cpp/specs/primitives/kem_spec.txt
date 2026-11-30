@@ -1,0 +1,29 @@
+Kem {
+   /*
+    * sk is written to with the generated private key
+    * pk is written to with the generated public key
+    * returns false on failure, true on success
+    */
+   generateKeyPair(sk: span, pk: span) const noexcept -> bool
+
+   /*
+    * pk is read-only memory (recipient's public key)
+    * ct is written to with the ciphertext
+    * ss is written to with the shared secret
+    * returns false on failure, true on success
+    */
+   encapsulate(pk: const span, ct: span, ss: span) const noexcept -> bool
+
+   /*
+    * sk is read-only memory (private key)
+    * ct is read-only memory (ciphertext)
+    * ss is written to with the shared secret
+    * returns false on failure, true on success
+    *
+    * Note: ML-KEM uses implicit rejection (FIPS 203). Decapsulation with
+    * a wrong key or corrupted ciphertext does not fail — it produces a
+    * pseudorandom shared secret that differs from the legitimate one.
+    * This is a deliberate design choice to prevent timing side-channels.
+    */
+   decapsulate(sk: const span, ct: const span, ss: span) const noexcept -> bool
+}

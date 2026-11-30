@@ -1,0 +1,18 @@
+[package]
+name = "cryptz-structs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Data structures for cryptz"
+
+[lib]
+name = "structs"
+path = "structs.rs"
+
+[dependencies]
+common.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+hex.workspace = true

@@ -1,0 +1,95 @@
+AES-256-GCM-SIV Specification
+=============================
+
+Overview
+--------
+AES-256-GCM-SIV is a nonce-misuse-resistant AEAD cipher (RFC 8452). Encryption is
+deterministic in (key, nonce, aad, plaintext): reusing a (key, nonce) pair does
+NOT catastrophically break confidentiality/authenticity the way plain GCM does --
+it only reveals whether two messages are equal. A unique nonce per message is
+still recommended.
+
+Byte-for-byte compatible with the C++ cryptz / haberdashery AES-256-GCM-SIV
+implementation (RFC 8452 test vectors).
+
+
+Constants
+---------
+  Key size:        32 bytes (256 bits)
+  Nonce size:      12 bytes (96 bits)
+  Tag size:        16 bytes (128 bits)
+  Ciphertext size: equal to plaintext size (no padding)
+
+
+Construction
+------------
+AES-256-GCM-SIV (RFC 8452); a 32-byte key selects AES-256. The wrapper is
+structurally identical to the AES-256-GCM wrapper -- only the underlying AEAD
+primitive differs (SIV instead of GCM). Nothing else sits on top of the base
+AEAD primitive beyond the standard wrapper (wrapper-enforced key/nonce/tag
+sizes; plaintext is never released unauthenticated). The backing primitive and
+the language-specific wrapper conventions are defined by the target language's
+AEAD translator.
+
+  make(key) -> Aead
+    - fails with InvalidKeySize if key is not 32 bytes
+    - fails with InitFailed     if the backing primitive cannot initialize
+    - otherwise returns a ready AEAD instance
+
+
+Security properties
+-------------------
+- Nonce-misuse resistant (see Overview); still prefer a unique nonce per message.
+- The tag covers both the ciphertext and the AAD.
+- Decryption verifies the tag before releasing any plaintext; on tag mismatch the
+  plaintext buffer is zeroed.
+
+
+Known-answer vectors (RFC 8452 Appendix C.2 + C++ cryptz; MUST match byte-for-byte)
+----------------------------------------------------------------------------------
+  Vector 1 (empty plaintext, empty AAD):
+    Key:        0100000000000000000000000000000000000000000000000000000000000000
+    Nonce:      030000000000000000000000
+    AAD:        (empty)
+    Plaintext:  (empty)
+    Ciphertext: (empty)
+    Tag:        07f5f4169bbf55a8400cd47ea6fd400f
+
+  Vector 2 (no AAD):
+    Key:        0100000000000000000000000000000000000000000000000000000000000000
+    Nonce:      030000000000000000000000
+    AAD:        (empty)
+    Plaintext:  0100000000000000
+    Ciphertext: c2ef328e5c71c83b
+    Tag:        843122130f7364b761e0b97427e3df28
+
+  Vector 3 (with AAD):
+    Key:        0100000000000000000000000000000000000000000000000000000000000000
+    Nonce:      030000000000000000000000
+    AAD:        01
+    Plaintext:  0200000000000000
+    Ciphertext: 1de22967237a8132
+    Tag:        91213f267e3b452f02d01ae33e4ec854
+
+  Vector 4 (with AAD):
+    Key:        3c535de192eaed3822a2fbbe2ca9dfc88255e14a661b8aa82cc54236093bbc23
+    Nonce:      688089e55540db1872504e1c
+    AAD:        734320ccc9d9bbbb19cb81b2af4ecbc3e72834321f7aa0f70b7282b4f33df23f167541
+    Plaintext:  ced532ce4159b035277d4dfbb7db62968b13cd4eec
+    Ciphertext: 626660c26ea6612fb17ad91e8e767639edd6c9faee
+    Tag:        9d6c7029675b89eaf4ba1ded1a286594
+
+  Vector 5 (C++ cryptz vector, with AAD):
+    Key:        0100000000000000000000000000000000000000000000000000000000000000
+    Nonce:      030000000000000000000000
+    AAD:        010000000000000000000000000000000200
+    Plaintext:  0300000000000000000000000000000004000000
+    Ciphertext: 43dd0163cdb48f9fe3212bf61b201976067f342b
+    Tag:        b879ad976d8242acc188ab59cabfe307
+
+
+Tests
+-----
+Cover the standard AEAD test list plus the known-answer vectors above. Output is
+deterministic in (key, nonce, aad, plaintext), so the deterministic-output test
+applies with particular force.

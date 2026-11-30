@@ -1,0 +1,56 @@
+/* Stateful: the receiver's public key is stored at construction time. */
+HpkeSeal {
+   /*
+    * Single-shot HPKE seal in Base mode (RFC 9180, Section 6.1).
+    *
+    * Uses the stored receiver public key.
+    * info is application-supplied context binding (may be empty)
+    * aad is additional authenticated data (may be empty)
+    * plaintext is the message to encrypt
+    *
+    * encapsulated is written to (the sender's ephemeral KEM public key)
+    * ciphertext (including tag) is written to
+    *
+    * returns false on failure, true on success
+    */
+   singleShotSealBase(info: const span,
+                       aad: const span,
+                       plaintext: const span,
+                       encapsulated: span,
+                       ciphertext: span) const noexcept -> bool
+
+   /* Returns the size of the encapsulated key in bytes. */
+   encapsulatedKeySize() const noexcept -> size_t
+
+   /* Returns the AEAD tag size in bytes. */
+   tagSize() const noexcept -> size_t
+}
+
+/* Stateful: the receiver's private key is stored at construction time. */
+HpkeOpen {
+   /*
+    * Single-shot HPKE open in Base mode (RFC 9180, Section 6.1).
+    *
+    * encapsulated is the sender's ephemeral KEM public key
+    * Uses the stored receiver private key.
+    * info is application-supplied context binding (must match seal)
+    * aad is additional authenticated data (must match seal)
+    * ciphertext is the encrypted message (including the tag)
+    *
+    * plaintext is written to
+    * On failure, plaintext is zeroed
+    *
+    * returns false on failure, true on success
+    */
+   singleShotOpenBase(encapsulated: const span,
+                       info: const span,
+                       aad: const span,
+                       ciphertext: const span,
+                       plaintext: span) const noexcept -> bool
+
+   /* Returns the size of the encapsulated key in bytes. */
+   encapsulatedKeySize() const noexcept -> size_t
+
+   /* Returns the AEAD tag size in bytes. */
+   tagSize() const noexcept -> size_t
+}

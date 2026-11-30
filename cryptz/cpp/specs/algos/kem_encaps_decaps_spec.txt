@@ -1,0 +1,42 @@
+/* Stateful: the recipient's public key is stored at construction time. */
+KemEncaps {
+   /*
+    * Encapsulates a shared secret using the stored public key.
+    *
+    * ct is written to with the ciphertext
+    * ss is written to with the shared secret
+    *
+    * returns false on failure, true on success
+    */
+   encapsulate(ct: span, ss: span) const noexcept -> bool
+
+   /* Returns the ciphertext size in bytes. */
+   ciphertextSize() const noexcept -> size_t
+
+   /* Returns the shared secret size in bytes. */
+   sharedSecretSize() const noexcept -> size_t
+}
+
+/* Stateful: the recipient's private key is stored at construction time. */
+KemDecaps {
+   /*
+    * Decapsulates a shared secret using the stored private key.
+    *
+    * ct is read-only memory (ciphertext)
+    * ss is written to with the shared secret
+    *
+    * Note: ML-KEM uses implicit rejection (FIPS 203). Decapsulation with
+    * a wrong key or corrupted ciphertext does not fail — it produces a
+    * pseudorandom shared secret that differs from the legitimate one.
+    * This is a deliberate design choice to prevent timing side-channels.
+    *
+    * returns false on failure, true on success
+    */
+   decapsulate(ct: const span, ss: span) const noexcept -> bool
+
+   /* Returns the ciphertext size in bytes. */
+   ciphertextSize() const noexcept -> size_t
+
+   /* Returns the shared secret size in bytes. */
+   sharedSecretSize() const noexcept -> size_t
+}

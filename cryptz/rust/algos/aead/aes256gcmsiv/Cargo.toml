@@ -1,0 +1,20 @@
+[package]
+name = "cryptz-aes256gcmsiv"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "AES-256-GCM-SIV AEAD implementation for cryptz"
+
+[lib]
+name = "aes256gcmsiv"
+path = "aes256gcmsiv.rs"
+
+[dependencies]
+aead.workspace = true
+aes.workspace = true
+aes-gcm-siv.workspace = true
+polyval.workspace = true
+
+[dev-dependencies]
+hex.workspace = true

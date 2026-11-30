@@ -1,0 +1,20 @@
+[package]
+name = "cryptz-maccrypto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "MAC API for cryptz"
+
+[lib]
+name = "maccrypto"
+path = "maccrypto.rs"
+
+[dependencies]
+common.workspace = true
+mackeystates.workspace = true
+
+[dev-dependencies]
+hmacsha256.workspace = true
+mac.workspace = true
+sivmac.workspace = true

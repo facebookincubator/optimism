@@ -1,0 +1,23 @@
+Ecdh {
+   /*
+    * sk is written to with the generated private key
+    * pk is written to with the generated public key
+    * returns false on failure, true on success
+    */
+   generateKeyPair(sk: span, pk: span) const noexcept -> bool
+
+   /*
+    * sk is read-only memory (private key)
+    * pk is read-only memory (peer's public key)
+    * sharedSecret is written to
+    * returns false on failure, true on success
+    */
+   dh(sk: const span, pk: const span, sharedSecret: span) const noexcept -> bool
+
+   /*
+    * sk is read-only memory (private key)
+    * pk is written to with the derived public key
+    * returns false on failure, true on success
+    */
+   publicFromPrivate(sk: const span, pk: span) const noexcept -> bool
+}

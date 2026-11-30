@@ -1,0 +1,16 @@
+Mac {
+   /*
+    * message is read-only memory
+    * tag is written to
+    * returns false on failure, true on success
+    */
+   mac(message: const span, tag: span) const noexcept  -> bool
+
+   /*
+    * message and tag are read-only memory
+    * returns false on failure or verification failure, true on verification success
+    */
+   isValidMac(message: const span, tag: const span) const noexcept -> bool
+
+   tagSize() const -> size_t
+}

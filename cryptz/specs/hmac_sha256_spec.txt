@@ -1,0 +1,98 @@
+HMAC-SHA256 Specification
+=========================
+
+Overview
+--------
+HMAC-SHA256 is a Message Authentication Code (MAC) built from the SHA-256 hash
+function (RFC 2104 / FIPS 198-1, with SHA-256 per FIPS 180-4). Given a secret key
+and a message, it produces a fixed-size authentication tag. It provides integrity
+and authenticity: a party holding the key can verify that a message was produced
+by another key holder and was not modified. It provides NO confidentiality (the
+message is not encrypted) and takes no nonce/IV and no associated data -- the tag
+covers the message bytes only.
+
+Byte-for-byte compatible with the C++ cryptz HMAC-SHA256 implementation.
+
+
+Constants
+---------
+  Key size:    32 bytes (256 bits), exactly (wrapper-enforced)
+  Block size:  64 bytes (SHA-256 compression block)
+  Tag size:    32 bytes (256 bits), the SHA-256 output length
+
+  Note on key size: the HMAC construction itself accepts a key of ANY length
+  (keys longer than the 64-byte block are first hashed with SHA-256; keys shorter
+  than the block are zero-padded to the block size). This wrapper narrows that
+  contract and REQUIRES exactly 32 bytes; any other length is rejected at make().
+
+
+Construction
+------------
+Let H = SHA-256, B = 64 (block size in bytes), L = 32 (output size in bytes).
+Let ipad = the byte 0x36 repeated B times, opad = the byte 0x5c repeated B times.
+
+Derive the block-sized key K0:
+  - if length(key) > B:  K0 = H(key) zero-padded on the right to B bytes
+  - else:                K0 = key    zero-padded on the right to B bytes
+
+Then:
+  HMAC(key, message) = H( (K0 XOR opad) || H( (K0 XOR ipad) || message ) )
+
+where || denotes concatenation. The output is the full 32-byte H result (no
+truncation). Because this wrapper fixes the key at 32 bytes (< B), K0 is always
+the 32-byte key followed by 32 zero bytes.
+
+  make(key) -> Mac
+    - fails with InvalidKeySize if key is not 32 bytes
+    - fails with InitFailed     if the backing primitive cannot initialize
+    - otherwise returns a ready MAC instance
+
+
+Security properties
+-------------------
+- Security rests on the secrecy of the key; anyone with the key can forge tags.
+- Unlike an AEAD, there is no nonce: authenticating the same message twice with
+  the same key yields the same tag (HMAC is deterministic), and this is safe.
+- Verification compares tags in constant time; a mismatch reveals only that the
+  tag is invalid, never which byte differed.
+- HMAC-SHA256 provides no confidentiality; pair it with encryption if the
+  message itself must be hidden.
+
+
+Known-answer vectors (RFC 4231; MUST match byte-for-byte)
+---------------------------------------------------------
+The RFC 4231 keys are zero-padded on the right to 32 bytes to satisfy the fixed
+key size. Zero-padding a sub-block-size key does not change the HMAC output
+(HMAC already zero-pads such keys internally), so the tags are the canonical
+RFC 4231 values.
+
+  RFC 4231 Test Case 1:
+    Key:     0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b000000000000000000000000
+    Message: 4869205468657265                          ("Hi There")
+    Tag:     b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7
+
+  RFC 4231 Test Case 2 (key is "Jefe"):
+    Key:     4a65666500000000000000000000000000000000000000000000000000000000
+    Message: 7768617420646f2079612077616e7420666f72206e6f7468696e673f
+    Tag:     5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843
+
+  RFC 4231 Test Case 3:
+    Key:     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa000000000000000000000000
+    Message: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+    Tag:     773ea91e36800e46854db8ebd09181a72959098b3ef8c122d9635514ced565fe
+
+  RFC 4231 Test Case 4:
+    Key:     0102030405060708090a0b0c0d0e0f1011121314151617181900000000000000
+    Message: cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd
+    Tag:     82558a389a443c0ea4cc819899f2083a85f0faa3e578f8077a2e3ff46729665b
+
+
+Tests
+-----
+Cover the standard MAC test list plus the known-answer vectors above:
+- make succeeds with a valid 32-byte key and reports tagSize == 32.
+- make rejects keys of any other length (empty, 16, 31, 33 bytes).
+- tag() over the empty message succeeds.
+- roundtrip: isValidMac(data, mac(data)) is true.
+- tamper detection: flipping any bit of the tag or the message fails to verify.
+- each RFC 4231 known-answer vector reproduces the exact tag.

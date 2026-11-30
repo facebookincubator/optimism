@@ -1,0 +1,123 @@
+SIV-MAC Specification
+=====================
+
+Overview
+--------
+SIV-MAC is a deterministic Message Authentication Code (MAC) built on
+AES-256-GCM-SIV (RFC 8452), the nonce-misuse-resistant AEAD. The message is
+authenticated as the AEAD's Additional Authenticated Data (AAD); the plaintext
+is empty and the nonce is fixed to 12 zero bytes. The 16-byte AEAD
+authentication tag is the MAC tag. Because the nonce and plaintext are fixed,
+the same (key, message) pair always produces the same tag.
+
+Byte-for-byte compatible with the C++ cryptz SIV-MAC implementation.
+
+
+Constants
+---------
+  Key size:     32 bytes (256 bits)
+  Tag size:     16 bytes (128 bits)
+  Nonce:        12 bytes, fixed to all zeros (not caller-supplied)
+  Plaintext:    always empty
+  Message size: arbitrary (authenticated as AAD)
+
+
+Construction
+------------
+A 32-byte key selects AES-256-GCM-SIV. The MAC tag is the detached AEAD
+authentication tag produced by encrypting an empty plaintext with a fixed
+all-zero nonce and the message supplied as AAD. Verification recomputes the tag
+and compares it against the supplied tag in constant time.
+
+All multi-byte integers below are little-endian. AES() denotes single-block
+AES-256 encryption under the given key. POLYVAL() is the GF(2^128) universal
+hash defined in RFC 8452 Section 3.
+
+  NONCE = 12 bytes of 0x00
+
+  derive_keys(key):
+    # counter block = u32le(ctr) || NONCE   (16 bytes)
+    auth_key = AES(key, u32le(0) || NONCE)[0..8]
+             || AES(key, u32le(1) || NONCE)[0..8]                 # 16 bytes
+    enc_key  = AES(key, u32le(2) || NONCE)[0..8]
+             || AES(key, u32le(3) || NONCE)[0..8]
+             || AES(key, u32le(4) || NONCE)[0..8]
+             || AES(key, u32le(5) || NONCE)[0..8]                 # 32 bytes
+    return (auth_key, enc_key)
+
+  compute_tag(key, message):
+    (auth_key, enc_key) = derive_keys(key)
+    # AAD = message, plaintext = empty
+    length_block = u64le(bitlen(message)) || u64le(0)             # 16 bytes
+    padded_ad    = message padded with 0x00 to a multiple of 16 bytes
+    S = POLYVAL(auth_key, padded_ad || length_block)             # 16 bytes
+    for i in 0..11: S[i] = S[i] XOR NONCE[i]                     # no-op (zeros)
+    S[15] = S[15] AND 0x7f                                        # clear MSB
+    tag = AES(enc_key, S)                                         # 16 bytes
+    return tag
+
+  make(key) -> Mac
+    - fails with InvalidKeySize if key is not 32 bytes
+    - fails with InitFailed     if the backing primitive cannot initialize
+    - otherwise returns a ready MAC instance
+
+  mac(message) -> tag
+    - returns the 16-byte tag = compute_tag(key, message)
+
+  isValidMac(message, tag) -> bool
+    - returns false if tag is not 16 bytes
+    - recomputes the expected tag and compares it against the supplied tag in
+      constant time; returns true only on an exact match
+
+
+Security properties
+-------------------
+- Deterministic: identical (key, message) inputs always yield the same tag (the
+  nonce is fixed and the plaintext is empty). Equal tags therefore reveal
+  message equality; this is inherent to a deterministic MAC.
+- Underlying AES-GCM-SIV is nonce-misuse resistant, so the fixed all-zero nonce
+  is safe for MAC use.
+- The tag authenticates the entire message (carried as AAD). Any change to the
+  message or the tag causes verification to fail.
+- Verification compares tags in constant time; no plaintext is involved (the MAC
+  provides integrity/authenticity only, not confidentiality).
+
+
+Known-answer vectors (from the reference implementation; MUST match
+byte-for-byte)
+------------------------------------------------------------------
+  cryptz C++ reference vector:
+    Key:     3c535de192eaed3822a2fbbe2ca9dfc88255e14a661b8aa82cc54236093bbc23
+    Message: 734320ccc9d9bbbb19cb81b2af4ecbc3e72834321f7aa0f70b7282b4f33df23f167541
+    Tag:     be30422236fe953a6aff5629570ae44d
+
+  Key:     0100000000000000000000000000000000000000000000000000000000000000
+    Message: (empty)
+    Tag:     bc1298ad14efe708f1d69b2ff37cb0a5
+
+  Key:     0100000000000000000000000000000000000000000000000000000000000000
+    Message: 01
+    Tag:     b6706b2478a5bc5f2357edc7fbf36ad9
+
+  Key:     0100000000000000000000000000000000000000000000000000000000000000
+    Message: 00000000000000000000000000000000
+    Tag:     635bb5054f7e911b4a047a8727fee8f7
+
+  Key:     0100000000000000000000000000000000000000000000000000000000000000
+    Message: 0100000000000000000000000000000000
+    Tag:     42a7c17b1a91b6de226e671b8b26618e
+
+  Key:     0000000000000000000000000000000000000000000000000000000000000001
+    Message: 00000000000000000000000000000000
+    Tag:     fe9467bcedd09fe79e91f7112960f209
+
+  Key:     0000000000000000000000000000000000000000000000000000000000000001
+    Message: 0000000000000000000000000000000001
+    Tag:     d80bb61968fc09152e54e35b4d3123aa
+
+
+Tests
+-----
+Cover the standard MAC test list (make rejects wrong key sizes; sign/verify
+roundtrip; tamper detection on message and on tag; empty message) plus the
+known-answer vectors above.

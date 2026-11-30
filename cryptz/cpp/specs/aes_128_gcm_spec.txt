@@ -1,0 +1,177 @@
+AES-128-GCM Specification
+=========================
+
+Overview
+--------
+AES-128-GCM is an Authenticated Encryption with Associated Data (AEAD) cipher.
+It combines AES-128 in Counter Mode (CTR) for encryption with GHASH for
+authentication, as defined in NIST SP 800-38D.
+
+It provides both confidentiality (via encryption) and integrity/authenticity
+(via the authentication tag). Additional Authenticated Data (AAD) can be
+provided to authenticate data that is not encrypted.
+
+
+Constants
+---------
+  Key size:        16 bytes (128 bits)
+  Nonce size:      12 bytes (96 bits)
+  Tag size:        16 bytes (128 bits)
+  Ciphertext size: equal to plaintext size (no padding)
+
+
+API
+---
+See aead_spec.txt for the generic AEAD interface contract.
+
+  make(key: const span<16 bytes>) -> Expected<Aead>
+    Constructs an AES-128-GCM AEAD instance keyed with `key`.
+    Returns an error if `key` is not exactly 16 bytes or initialization fails.
+
+  encrypt(nonce, aad, plaintext, ciphertext, tag) -> bool
+    - nonce must be exactly 12 bytes
+    - aad may be empty
+    - ciphertext buffer must be at least plaintext.size() bytes
+    - tag buffer must be exactly 16 bytes
+    - Returns false on failure
+
+  decrypt(nonce, aad, ciphertext, tag, plaintext) -> bool
+    - nonce must be exactly 12 bytes
+    - aad may be empty
+    - tag must be exactly 16 bytes
+    - plaintext buffer must be at least ciphertext.size() bytes
+    - On failure, plaintext is zeroed before returning false
+    - Returns false if authentication fails (tag mismatch)
+
+  nonceSize() -> size_t   (returns 12)
+  tagSize()   -> size_t   (returns 16)
+
+
+Security Properties
+-------------------
+- A (key, nonce) pair must NEVER be reused. Reusing a nonce with the same key
+  completely breaks both confidentiality and authenticity.
+- The authentication tag covers both the ciphertext and the AAD.
+- Decryption must verify the tag before releasing any plaintext. On tag
+  mismatch the plaintext buffer is zeroed.
+- Implementations should be constant-time with respect to the key material
+  to prevent side-channel attacks.
+
+
+Tests
+-----
+The following tests should be written for any AES-128-GCM implementation.
+
+1. Basic encrypt/decrypt round-trip
+   - Generate a random 16-byte key.
+   - Encrypt a known plaintext  with a zero nonce and empty AAD.
+   - Decrypt the resulting ciphertext and tag.
+   - Assert the decrypted output equals the original plaintext.
+
+2. nonceSize() and tagSize() accessors
+   - Construct an AEAD instance.
+   - Assert nonceSize() == 12.
+   - Assert tagSize() == 16.
+
+3. Corruption detection -- bad key
+   - Encrypt a plaintext with a given key.
+   - For each byte position in the key, flip one bit and attempt to decrypt.
+   - Assert that every single-bit-flipped key causes decryption to fail.
+
+4. Corruption detection -- bad nonce
+   - Encrypt a plaintext with a given nonce.
+   - For each byte position in the nonce, flip one bit and attempt to decrypt.
+   - Assert that every single-bit-flipped nonce causes decryption to fail.
+
+5. Corruption detection -- bad ciphertext
+   - Encrypt a plaintext.
+   - For each byte position in the ciphertext, flip one bit and attempt to
+     decrypt.
+   - Assert that every single-bit-flipped ciphertext causes decryption to fail.
+
+6. Corruption detection -- bad tag
+   - Encrypt a plaintext.
+   - For each byte position in the tag, flip one bit and attempt to decrypt.
+   - Assert that every single-bit-flipped tag causes decryption to fail.
+
+7. NIST test vector (SP 800-38D, Test Case 4)
+   Key:        feffe9928665731c6d6a8f9467308308
+   Nonce:      cafebabefacedbaddecaf888
+   AAD:        feedfacedeadbeeffeedfacedeadbeefabaddad2
+   Plaintext:  d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39
+   Ciphertext: 42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091
+   Tag:        5bc94fbc3221a5db94fae95ae7121a47
+   - Encrypt the plaintext and assert the ciphertext and tag match.
+   - Decrypt the ciphertext and assert the plaintext matches.
+
+8. Empty plaintext with AAD
+   - Encrypt with a valid key and nonce, empty plaintext, and non-empty AAD.
+   - Assert ciphertext is empty and a valid 16-byte tag is produced.
+   - Decrypt with the same parameters and assert success.
+   - Flip a bit in the AAD and assert decryption fails (AAD is authenticated).
+
+9. Empty plaintext and empty AAD
+   - Encrypt with a valid key and nonce, empty plaintext, and empty AAD.
+   - Assert ciphertext is empty and a valid 16-byte tag is produced.
+   - Decrypt and assert success.
+
+10. Large plaintext
+    - Encrypt a plaintext of at least 1 MB.
+    - Decrypt and assert the result matches the original.
+
+11. Wrong key size rejected
+    - Attempt to construct an AEAD instance with a key that is not 16 bytes
+      (e.g., 32 bytes, 15 bytes, 17 bytes).
+    - Assert that make() returns an error.
+
+12. Wrong nonce size rejected
+    - Attempt to encrypt with a nonce that is not 12 bytes.
+    - Assert that encrypt() returns an error.
+
+13. Wrong tag size rejected
+    - Attempt to decrypt with a tag buffer that is not 16 bytes.
+    - Assert that decrypt() returns an error.
+
+14. Plaintext zeroed on authentication failure
+    - Encrypt a plaintext, then corrupt the tag.
+    - Attempt to decrypt into a pre-filled output buffer.
+    - Assert decryption fails and the output buffer is all zeros.
+
+15. Deterministic output
+    - Encrypt the same plaintext with the same key, nonce, and AAD twice.
+    - Assert both ciphertexts and tags are identical.
+
+16. Different nonces produce different ciphertexts
+    - Encrypt the same plaintext with the same key but two different nonces.
+    - Assert the ciphertexts differ.
+
+17. Different keys produce different ciphertexts
+    - Encrypt the same plaintext with two different keys but the same nonce.
+    - Assert the ciphertexts differ.
+
+18. AAD mismatch causes decryption failure
+    - Encrypt with AAD = "aad1".
+    - Attempt to decrypt with AAD = "aad2".
+    - Assert decryption fails.
+
+19. Additional NIST test vectors (SP 800-38D)
+    Test Case 1 (128-bit key, no AAD):
+      Key:        00000000000000000000000000000000
+      Nonce:      000000000000000000000000
+      Plaintext:  (empty)
+      Ciphertext: (empty)
+      Tag:        58e2fccefa7e3061367f1d57a4e7455a
+
+    Test Case 2 (128-bit key, no AAD):
+      Key:        00000000000000000000000000000000
+      Nonce:      000000000000000000000000
+      Plaintext:  00000000000000000000000000000000
+      Ciphertext: 0388dace60b6a392f328c2b971b2fe78
+      Tag:        ab6e47d42cec13bdf53a67b21257bddf
+
+    Test Case 3 (128-bit key, no AAD):
+      Key:        feffe9928665731c6d6a8f9467308308
+      Nonce:      cafebabefacedbaddecaf888
+      Plaintext:  d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b391aafd255
+      Ciphertext: 42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091473f5985
+      Tag:        4d5c2af327cd64a62cf35abd2ba6fab4

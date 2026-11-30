@@ -1,0 +1,84 @@
+AES-128-GCM Specification
+=========================
+
+Overview
+--------
+AES-128-GCM is an Authenticated Encryption with Associated Data (AEAD) cipher
+(NIST SP 800-38D): AES-128 in Counter (CTR) mode for encryption plus GHASH for
+authentication. It provides confidentiality (encryption) and integrity/
+authenticity (the authentication tag). Additional Authenticated Data (AAD) can
+be supplied to authenticate data that is not encrypted.
+
+Byte-for-byte compatible with the C++ cryptz AES-128-GCM implementation.
+
+
+Constants
+---------
+  Key size:        16 bytes (128 bits)
+  Nonce size:      12 bytes (96 bits)
+  Tag size:        16 bytes (128 bits)
+  Ciphertext size: equal to plaintext size (no padding)
+
+
+Construction
+------------
+A 16-byte key selects AES-128 (the key length selects the AES key schedule).
+This is the ONLY difference from AES-256-GCM. Nothing else sits on top of the
+base AEAD primitive beyond the standard wrapper (wrapper-enforced key/nonce/tag
+sizes; plaintext is never released unauthenticated). The backing primitive and
+the language-specific wrapper conventions are defined by the target language's
+AEAD translator.
+
+  make(key) -> Aead
+    - fails with InvalidKeySize if key is not 16 bytes
+    - fails with InitFailed     if the backing primitive cannot initialize
+    - otherwise returns a ready AEAD instance
+
+
+Security properties
+-------------------
+- A (key, nonce) pair must NEVER be reused; reusing a nonce with the same key
+  breaks both confidentiality and authenticity.
+- The tag covers both the ciphertext and the AAD.
+- Decryption verifies the tag before releasing any plaintext; on tag mismatch the
+  plaintext buffer is zeroed.
+
+
+Known-answer vectors (NIST SP 800-38D; MUST match byte-for-byte)
+----------------------------------------------------------------
+  Test Case 1 (empty plaintext, no AAD):
+    Key:        00000000000000000000000000000000
+    Nonce:      000000000000000000000000
+    Plaintext:  (empty)
+    Ciphertext: (empty)
+    Tag:        58e2fccefa7e3061367f1d57a4e7455a
+
+  Test Case 2 (no AAD):
+    Key:        00000000000000000000000000000000
+    Nonce:      000000000000000000000000
+    Plaintext:  00000000000000000000000000000000
+    Ciphertext: 0388dace60b6a392f328c2b971b2fe78
+    Tag:        ab6e47d42cec13bdf53a67b21257bddf
+
+  Test Case 3 (no AAD):
+    Key:        feffe9928665731c6d6a8f9467308308
+    Nonce:      cafebabefacedbaddecaf888
+    Plaintext:  d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b391aafd255
+    Ciphertext: 42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091473f5985
+    Tag:        4d5c2af327cd64a62cf35abd2ba6fab4
+
+  Test Case 4 (with AAD):
+    Key:        feffe9928665731c6d6a8f9467308308
+    Nonce:      cafebabefacedbaddecaf888
+    AAD:        feedfacedeadbeeffeedfacedeadbeefabaddad2
+    Plaintext:  d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39
+    Ciphertext: 42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091
+    Tag:        5bc94fbc3221a5db94fae95ae7121a47
+
+  (NIST Cases 5 and 6 are omitted: they use non-96-bit IVs, which this
+  implementation does not support -- the nonce is fixed at 12 bytes.)
+
+
+Tests
+-----
+Cover the standard AEAD test list plus the known-answer vectors above.

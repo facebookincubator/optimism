@@ -1,0 +1,42 @@
+Hpke {
+   /*
+    * Single-shot HPKE seal in Base mode (RFC 9180, Section 6.1).
+    *
+    * receiverPublicKey is the recipient's KEM public key
+    * info is application-supplied context binding (may be empty)
+    * aad is additional authenticated data (may be empty)
+    * plaintext is the message to encrypt
+    *
+    * encapsulated is written to (the sender's ephemeral KEM public key)
+    * ciphertext (including tag) is written to
+    *
+    * returns false on failure, true on success
+    */
+   singleShotSealBase(receiverPublicKey: const span,
+                       info: const span,
+                       aad: const span,
+                       plaintext: const span,
+                       encapsulated: span,
+                       ciphertext: span) const noexcept -> bool
+
+   /*
+    * Single-shot HPKE open in Base mode (RFC 9180, Section 6.1).
+    *
+    * encapsulated is the sender's ephemeral KEM public key
+    * receiverPrivateKey is the recipient's KEM private key
+    * info is application-supplied context binding (must match seal)
+    * aad is additional authenticated data (must match seal)
+    * ciphertext is the encrypted message (including the tag)
+    *
+    * plaintext is written to
+    * On failure, plaintext is zeroed
+    *
+    * returns false on failure, true on success
+    */
+   singleShotOpenBase(encapsulated: const span,
+                       receiverPrivateKey: const span,
+                       info: const span,
+                       aad: const span,
+                       ciphertext: const span,
+                       plaintext: span) const noexcept -> bool
+}

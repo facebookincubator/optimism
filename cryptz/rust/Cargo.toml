@@ -1,0 +1,65 @@
+[workspace]
+members = [
+    "aead/aeadconstants",
+    "aead/aeadcrypto",
+    "aead/aeadcryptofactory",
+    "aead/aeadkeystates",
+    "algos/aead",
+    "algos/aead/aes128gcm",
+    "algos/aead/aes256gcm",
+    "algos/aead/aes256gcmsiv",
+    "algos/mac",
+    "algos/mac/hmacsha256",
+    "algos/mac/sivmac",
+    "common",
+    "mac/macconstants",
+    "mac/maccrypto",
+    "mac/maccryptofactory",
+    "mac/mackeystates",
+    "primitives/hpke",
+    "primitives/kem",
+    "primitives/kem/xwing",
+    "structs",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/facebookincubator/optimism"
+
+[workspace.dependencies]
+aead = { package = "cryptz-aead", version = "0.1.1", path = "algos/aead" }
+aeadconstants = { package = "cryptz-aeadconstants", version = "0.1.1", path = "aead/aeadconstants" }
+aeadcrypto = { package = "cryptz-aeadcrypto", version = "0.1.1", path = "aead/aeadcrypto" }
+aeadkeystates = { package = "cryptz-aeadkeystates", version = "0.1.1", path = "aead/aeadkeystates" }
+aes128gcm = { package = "cryptz-aes128gcm", version = "0.1.1", path = "algos/aead/aes128gcm" }
+aes256gcm = { package = "cryptz-aes256gcm", version = "0.1.1", path = "algos/aead/aes256gcm" }
+aes256gcmsiv = { package = "cryptz-aes256gcmsiv", version = "0.1.1", path = "algos/aead/aes256gcmsiv" }
+common = { package = "cryptz-common", version = "0.1.1", path = "common" }
+hmacsha256 = { package = "cryptz-hmacsha256", version = "0.1.1", path = "algos/mac/hmacsha256" }
+kem = { package = "cryptz-kem", version = "0.1.1", path = "primitives/kem" }
+mac = { package = "cryptz-mac", version = "0.1.1", path = "algos/mac" }
+macconstants = { package = "cryptz-macconstants", version = "0.1.1", path = "mac/macconstants" }
+maccrypto = { package = "cryptz-maccrypto", version = "0.1.1", path = "mac/maccrypto" }
+mackeystates = { package = "cryptz-mackeystates", version = "0.1.1", path = "mac/mackeystates" }
+sivmac = { package = "cryptz-sivmac", version = "0.1.1", path = "algos/mac/sivmac" }
+structs = { package = "cryptz-structs", version = "0.1.1", path = "structs" }
+xwing = { package = "cryptz-xwing", version = "0.1.1", path = "primitives/kem/xwing" }
+
+aes = { version = "0.8.1", features = ["zeroize"] }
+aes-gcm = { version = "0.10.3", default-features = false, features = ["aes", "alloc", "zeroize"] }
+aes-gcm-siv = "0.11.1"
+getrandom = { version = "0.3.4", default-features = false }
+ghash = { version = "0.5.1", default-features = false, features = ["zeroize"] }
+hex = { version = "0.4.3", default-features = false, features = ["alloc"] }
+hkdf = "0.12"
+hmac = { version = "0.12", default-features = false }
+ml-kem = { version = "0.2", default-features = false, features = ["deterministic"] }
+polyval = { version = "0.6.2", default-features = false, features = ["zeroize"] }
+sha2 = { version = "0.10.6", default-features = false }
+sha3 = { version = "0.10", default-features = false }
+thiserror = { version = "2.0.21", default-features = false }
+x25519-dalek = { version = "2", default-features = false, features = ["static_secrets", "zeroize"] }
+zeroize = { version = "1.9.0", default-features = false, features = ["alloc", "derive", "simd"] }

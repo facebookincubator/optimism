@@ -1,0 +1,21 @@
+Aead {
+   /*
+    * Nonce, aad, plaintext are read-only memory
+    * Ciphertext, tag are written to
+    * returns false on failure, true on success
+    */
+   encrypt(nonce: const span, aad: const span, plaintext: const span, ciphertext:  span, tag: span) const noexcept  -> bool
+   
+   /*
+    * Nonce, aad, ciphertext, tag are read-only memory
+    * Plaintext is written to
+    * On failure, plaintext is zero-d
+    * returns false on failure, true on success
+    *
+   decrypt(nonce: const span, aad: const span, ciphertext: const span, tag: const span, plaintext: span) const noexcept -> bool
+
+   nonceSize() const -> size_t
+
+   tagSize() const -> size_t
+}
+

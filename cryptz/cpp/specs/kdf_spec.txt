@@ -1,0 +1,21 @@
+Kdf {
+   /* all APIs are guaranteed to return different key material given the
+    * same input */
+   /*
+    * info is read-only memory
+    * returns nullptr on failure
+    */
+   deriveKdf(info: const span) const noexcept -> unique_ptr<Kdf>
+
+   /*
+    * info is read-only memory
+    * returns nullptr on failure
+    */
+   deriveAead(info: const span) const noexcept -> unique_ptr<Aead>
+
+   /*
+    * info is read-only memory
+    * returns nullptr on failure
+    */
+   deriveMac(info: const span) const noexcept -> unique_ptr<Mac>
+}

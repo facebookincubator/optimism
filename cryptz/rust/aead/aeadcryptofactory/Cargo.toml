@@ -1,0 +1,24 @@
+[package]
+name = "cryptz-aeadcryptofactory"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Factory for creating cryptz AEAD instances"
+
+[lib]
+name = "aeadcryptofactory"
+path = "aeadcryptofactory.rs"
+
+[dependencies]
+aead.workspace = true
+aeadconstants.workspace = true
+aeadcrypto.workspace = true
+aeadkeystates.workspace = true
+aes256gcm.workspace = true
+aes256gcmsiv.workspace = true
+common.workspace = true
+structs.workspace = true
+
+[dev-dependencies]
+zeroize.workspace = true

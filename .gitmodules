@@ -1,0 +1,3 @@
+[submodule "haberdashery"]
+	path = haberdashery
+	url = https://github.com/facebookincubator/haberdashery

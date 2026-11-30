@@ -1,0 +1,19 @@
+[package]
+name = "cryptz-sivmac"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "SIV-based MAC implementation for cryptz"
+
+[lib]
+name = "sivmac"
+path = "sivmac.rs"
+
+[dependencies]
+aead.workspace = true
+aes256gcmsiv.workspace = true
+mac.workspace = true
+
+[dev-dependencies]
+hex.workspace = true

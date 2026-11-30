@@ -1,0 +1,19 @@
+KdfExpander {
+   /* all APIs are guaranteed to return different results given the same
+    * input */
+   /*
+    * info is read-only memory
+    * out is written to
+    * returns false on failure, true on success
+    */
+   expand(info: span<const span>, out: span) const noexcept  -> bool
+
+   /*
+    * info is read-only memory
+    * out is written to
+    * returns false on failure, true on success
+    */
+   expand(info: const span, out: span) const noexcept  {
+     return expand(span(&info, 1), out);
+   }
+}

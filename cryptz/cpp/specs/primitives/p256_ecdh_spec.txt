@@ -1,0 +1,270 @@
+P-256 ECDH Specification
+========================
+
+Overview
+--------
+P-256 (also secp256r1 / prime256v1) is the NIST prime-field curve defined in
+FIPS 186-4 D.1.2.3. Elliptic Curve Diffie-Hellman over P-256 lets two parties
+derive a shared secret from their respective key pairs, as specified by the
+ECC CDH primitive in NIST SP 800-56A.
+
+Unlike X25519, P-256 is not twist-secure and does not use an x-only Montgomery
+ladder. A public key is a full (x, y) point and MUST be validated as being on
+the curve before any scalar multiplication touches it.
+
+
+Constants
+---------
+  Private key size:    32 bytes (256-bit big-endian scalar)
+  Public key size:     65 bytes (ANSI X9.62 uncompressed point, 0x04 || X || Y)
+  Shared secret size:  32 bytes (the agreed X coordinate only)
+
+Valid private scalars are exactly the range [1, n-1]. Compressed (33-byte) and
+hybrid public key encodings are NOT accepted.
+
+
+API
+---
+See ecdh_spec.txt for the generic ECDH interface contract.
+
+  make() -> unique_ptr<Ecdh>
+    Constructs a P-256 ECDH instance.
+    Returns nullptr on failure.
+
+  generateKeyPair(sk, pk) -> bool
+    - sk must be exactly 32 bytes
+    - pk must be exactly 65 bytes
+    - Returns false on failure
+
+  dh(sk, pk, sharedSecret) -> bool
+    - sk must be exactly 32 bytes and decode to a scalar in [1, n-1]
+    - pk must be exactly 65 bytes, lead with 0x04, and be a point on the curve
+      other than the point at infinity
+    - sharedSecret must be exactly 32 bytes
+    - Returns false on failure
+
+  publicFromPrivate(sk, pk) -> bool
+    - sk must be exactly 32 bytes and decode to a scalar in [1, n-1]
+    - pk must be exactly 65 bytes
+    - Returns false on failure
+
+
+Security Properties
+-------------------
+- Private keys must be kept secret.
+- Implementations should be constant-time to prevent side-channel attacks.
+- Shared secret must be cleansed after use.
+- The peer public key is untrusted input. An off-curve point must be rejected:
+  scalar multiplication on a different curve y^2 = x^3 + ax + b' can have smooth
+  order, letting a malicious peer recover the private scalar modulo many small
+  primes and reassemble it by CRT. X25519 is structurally immune to this class;
+  P-256 is not.
+- The shared secret is the raw X coordinate, not a uniformly random key. Callers
+  must run it through a KDF before using it as key material.
+
+
+Test Vectors
+------------
+RFC 5903, Section 8.1 (256-bit Random ECP Group). Per RFC 5903 Section 9 the
+shared secret is the x value only.
+
+  Initiator private i:
+    c88f01f510d9ac3f70a292daa2316de544e9aab8afe84049c62a9c57862d1433
+  Initiator public gi (0x04 || x || y):
+    04dad0b65394221cf9b051e1feca5787d098dfe637fc90b9ef945d0c3772581180
+      5271a0461cdb8252d61f1c456fa3e59ab1f45b33accf5f58389e0577b8990bb3
+  Responder private r:
+    c6ef9c5d78ae012a011164acb397ce2088685d8f06bf9be0b283ab46476bee53
+  Responder public gr (0x04 || x || y):
+    04d12dfb5289c8d4f81208b70270398c342296970a0bccb74c736fc7554494bf63
+      56fbf3ca366cc23e8157854c13c58d6aac23f046ada30f8353e74f33039872ab
+  Shared secret girx:
+    d6840f6b42f6edafd13116e0e12565202fef8e9ece7dce03812464d04b9442de
+
+NIST CAVP SP 800-56A ECCCDH Primitive Test Vectors, P-256
+(https://doi.org/10.6028/NIST.SP.800-56Ar3)
+
+  Vector A
+    Peer public QCAVS (0x04 || x || y):
+      04700c48f77f56584c5cc632ca65640db91b6bacce3a4df6b42ce7cc838833d287
+        db71e509e3fd9b060ddb20ba5c51dcc5948d46fbf640dfe0441782cab85fa4ac
+    Our private dIUT:
+      7d7dc5f71eb29ddaf80d6214632eeae03d9058af1fb6d22ed80badb62bc1a534
+    Our public QIUT (0x04 || x || y):
+      04ead218590119e8876b29146ff89ca61770c4edbbf97d38ce385ed281d8a6b230
+        28af61281fd35e2fa7002523acc85a429cb06ee6648325389f59edfce1405141
+    Shared secret Z:
+      46fc62106420ff012e54a434fbdd2d25ccc5852060561e68040dd7778997bd7b
+
+  Vector B
+    Peer public QCAVS (0x04 || x || y):
+      04809f04289c64348c01515eb03d5ce7ac1a8cb9498f5caa50197e58d43a86a7ae
+        b29d84e811197f25eba8f5194092cb6ff440e26d4421011372461f579271cda3
+    Our private dIUT:
+      38f65d6dce47676044d58ce5139582d568f64bb16098d179dbab07741dd5caf5
+    Our public QIUT (0x04 || x || y):
+      04119f2f047902782ab0c9e27a54aff5eb9b964829ca99c06b02ddba95b0a3f6d0
+        8f52b726664cac366fc98ac7a012b2682cbd962e5acb544671d41b9445704d1d
+    Shared secret Z:
+      057d636096cb80b67a8c038c890e887d1adfa4195e9b3ce241c8a778c59cda67
+
+
+Tests
+-----
+The following tests should be written for any P-256 ECDH implementation.
+
+1. Basic generateKeyPair + dh round-trip
+   - Generate two key pairs (Alice and Bob).
+   - Alice computes dh(aliceSk, bobPk, sharedSecret1).
+   - Bob computes dh(bobSk, alicePk, sharedSecret2).
+   - Assert sharedSecret1 == sharedSecret2.
+
+2. RFC 5903 Section 8.1 test vector -- initiator DH with responder's public key
+   - Compute dh(i, gr, sharedSecret).
+   - Assert sharedSecret matches girx.
+
+3. RFC 5903 Section 8.1 test vector -- responder DH with initiator's public key
+   - Compute dh(r, gi, sharedSecret).
+   - Assert sharedSecret matches girx (same as test 2).
+
+4. RFC 5903 Section 8.1 -- publicFromPrivate matches expected public keys
+   - Compute publicFromPrivate(i, pk) and assert pk == gi.
+   - Compute publicFromPrivate(r, pk) and assert pk == gr.
+
+5. Corruption detection -- bad private key
+   - Generate a key pair and compute dh(sk, peerPk, sharedSecret).
+   - For each bit position in sk, flip one bit and compute dh again.
+   - Assert dh() either returns false or produces a different shared secret.
+     Returning false is legal: a flip can push the scalar to >= n.
+
+6. Corruption detection -- bad public key
+   - Generate a key pair and compute dh(sk, pk, sharedSecret).
+   - For each bit position in pk, flip one bit and compute dh again.
+   - Assert dh() returns false. This diverges from the X25519 spec, which
+     asserts a different secret is produced: X25519 accepts every 32-byte
+     string as a public key, whereas any single-bit change to a P-256 point
+     either breaks the 0x04 tag or moves the point off the curve.
+
+7. Wrong private key size rejected
+   - Attempt dh() with sk of 16, 31, 33, and 65 bytes.
+   - Assert that dh() returns false.
+
+8. Wrong public key size rejected
+   - Attempt dh() with pk of 16, 32, 33, 64, and 66 bytes.
+   - Assert that dh() returns false.
+
+9. Wrong shared secret buffer size rejected
+   - Attempt dh() with sharedSecret buffer of 16, 31, 33, and 65 bytes.
+   - Assert that dh() returns false.
+
+10. publicFromPrivate deterministic
+    - Compute publicFromPrivate() twice with the same private key.
+    - Assert both outputs are identical.
+
+11. generateKeyPair produces different keys on each call
+    - Call generateKeyPair() twice.
+    - Assert the two private keys differ (randomness check).
+
+12. DH is deterministic
+    - Compute dh() twice with the same sk and pk.
+    - Assert both shared secrets are identical.
+
+13. Different keypairs produce different shared secrets
+    - Generate two independent key pairs (A and B) and two more (C and D).
+    - Compute dh(A_sk, B_pk) and dh(C_sk, D_pk).
+    - Assert the shared secrets differ.
+
+14. publicFromPrivate wrong sizes rejected
+    - Attempt publicFromPrivate() with sk of 16, 31, 33 bytes -> false.
+    - Attempt publicFromPrivate() with pk of 32, 64, 66 bytes -> false.
+
+15. NIST CAVP ECCCDH known-answer test, vector A
+    - Assert dh(dIUT, QCAVS) == Z.
+    - Assert publicFromPrivate(dIUT) == QIUT.
+    A second, independently sourced vector guards against an implementation
+    that happens to agree with RFC 5903 by coincidence, and checks
+    publicFromPrivate against an authority rather than against our own dh().
+
+16. NIST CAVP ECCCDH known-answer test, vector B
+    - Same shape as test 15.
+
+17. Public key with a non-0x04 leading byte rejected
+    - Take gr and overwrite byte 0 with each of 0x00, 0x01, 0x02, 0x03, 0x05,
+      0x06, 0x07 and 0xff, leaving the 64 coordinate bytes intact.
+    - Assert dh() returns false for all of them.
+
+18. Public key not on the curve rejected (invalid-curve attack)
+    - Use RFC 5903's gr with the low bit of Y flipped:
+      04d12dfb5289c8d4f81208b70270398c342296970a0bccb74c736fc7554494bf63
+        56fbf3ca366cc23e8157854c13c58d6aac23f046ada30f8353e74f33039872aa
+    - Assert dh() returns false.
+
+19. Point at infinity / all-zero public key rejected
+    - 65 bytes of 0x00 -> false (0x00 is the infinity octet).
+    - 0x04 followed by 64 bytes of 0x00 -> false ((0, 0) is not on the curve
+      because b is nonzero).
+
+20. All-zero private scalar rejected
+    - sk of 32 zero bytes -> dh() and publicFromPrivate() both return false.
+
+21. Private scalar at or above the group order rejected
+    - Assert dh() and publicFromPrivate() return false for each of:
+        n     = ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551
+        n+1   = ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632552
+        p     = ffffffff00000001000000000000000000000000ffffffffffffffffffffffff
+        2^256-1
+    - Assert the boundary value
+        n-1   = ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632550
+      IS accepted, as an off-by-one guard.
+
+22. Compressed 33-byte public key rejected
+    - 03d12dfb5289c8d4f81208b70270398c342296970a0bccb74c736fc7554494bf63
+      (compressed gr; the tag is 0x03 because gry is odd)
+    - 02700c48f77f56584c5cc632ca65640db91b6bacce3a4df6b42ce7cc838833d287
+      (compressed CAVP vector A peer; the tag is 0x02 because y is even)
+    - Assert dh() returns false for both.
+    33 bytes is the other legal X9.62 encoding and so is the most likely thing
+    a real peer sends by mistake. The contract is uncompressed-only, and the
+    length check must reject it before any parsing, with no silent
+    decompression.
+
+23. Coordinate at or above the field prime rejected
+    - 04 || ffffffff00000001000000000000000000000000ffffffffffffffffffffffff
+         || 66485c780e2f83d72433bd5d84a06bb6541c2af31dae871728bf856a174f93f4
+    - Assert dh() returns false.
+
+24. generateKeyPair output is well formed
+    - Assert pk[0] == 0x04.
+    - Assert publicFromPrivate(sk) reproduces pk, tying the two entry points
+      together.
+
+25. Shared secret with a leading zero byte is left-padded to 32 bytes
+    - Use the vector below and assert dh() returns Z exactly, including the
+      leading 0x00.
+    None of the RFC 5903 or NIST CAVP P-256 vectors happen to produce a Z
+    below 2^248, so without this case an implementation that emitted the
+    minimal big-endian encoding instead of a fixed 32-byte one would pass the
+    whole suite.
+    This vector is not from a standards document. It was derived by
+    independent elliptic curve arithmetic: the peer public key is 39*G, and
+    the private scalar is the repeating pattern below. Both the public key and
+    the shared secret are therefore reproducible from the curve parameters
+    alone, without reference to this implementation.
+      sk:     0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      peerPk: 0422a682f7c3996d4d42014976a179046e547b942dd2d138d4a0c199ddfb2776c4
+                4f4606b0102223eeb918c9835a54356c979dcc310265b0685347f649cbaa285d
+      Z:      00e96fe3ee46c7209e6de23a9303379f7e3cade25fd26bb304362334adf68bea
+
+26. generateKeyPair wrong sizes rejected
+    - Attempt generateKeyPair() with sk of 16, 31, 33 bytes -> false.
+    - Attempt generateKeyPair() with pk of 32, 64, 66 bytes -> false.
+
+27. Returning false always leaves the writable outputs zeroed
+    - Pre-fill every output buffer with a non-zero sentinel before each call.
+    - Assert that whenever an operation returns false the buffer is all zero,
+      on BOTH kinds of failure path:
+        a. a size mismatch, which is rejected before any curve arithmetic
+        b. a rejected input of the correct size, e.g. an off-curve peer key or
+           an out-of-range scalar
+    - Cover dh (sharedSecret), publicFromPrivate (pk), and generateKeyPair
+      (sk and pk).

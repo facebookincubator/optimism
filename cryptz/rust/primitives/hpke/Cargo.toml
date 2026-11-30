@@ -1,0 +1,25 @@
+[package]
+name = "cryptz-hpke"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Hybrid Public Key Encryption (HPKE) for cryptz"
+
+[lib]
+name = "hpke"
+path = "hpke.rs"
+
+[dependencies]
+aead.workspace = true
+aes128gcm.workspace = true
+aes256gcm.workspace = true
+hkdf.workspace = true
+kem.workspace = true
+sha2.workspace = true
+xwing.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+hex.workspace = true
+x25519-dalek.workspace = true

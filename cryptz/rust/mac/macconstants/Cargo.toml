@@ -1,0 +1,11 @@
+[package]
+name = "cryptz-macconstants"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Constants for cryptz MAC algorithms"
+
+[lib]
+name = "macconstants"
+path = "macconstants.rs"

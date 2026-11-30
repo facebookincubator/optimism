@@ -1,0 +1,28 @@
+// Copyright (c) Meta Platforms, Inc. and affiliates.
+//
+// This source code is dual-licensed under either the MIT license found in the
+// LICENSE-MIT file in the root directory of this source tree or the Apache
+// License, Version 2.0 found in the LICENSE-APACHE file in the root directory
+// of this source tree. You may select, at your option, one of the above-listed
+// licenses.
+
+#pragma once
+
+#include <cstdint>
+#include <memory>
+#include <span>
+
+#include "xsec_crypto/cryptz/cpp/algos/aead/Aead.h"
+
+namespace cryptz::algos::aead::aes128gcm {
+
+/**
+ * @brief Creates an AES-128-GCM AEAD instance.
+ *
+ * @param key A 16-byte key for AES-128-GCM.
+ * @return A unique_ptr to an Aead instance, or nullptr on failure.
+ */
+[[nodiscard]] auto make(std::span<const std::uint8_t> key) noexcept
+    -> std::unique_ptr<Aead>;
+
+} // namespace cryptz::algos::aead::aes128gcm
