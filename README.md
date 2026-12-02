@@ -12,6 +12,7 @@ We use a monorepo style, where each top-level directory contains a standalone li
 - `osslpp`: managed C++ wrappers around OpenSSL
 - [cryptz](cryptz/README.md): a multi-language collection of primitives for encryption, authentication, and key derivation
 - `quilt`: a Rust API for streaming encryption (`framecrypt`)
+- [Axis Lab](axislab/README.md): experimental cryptography, not for production
 
 ## License
 This repo is dual-licensed under either the MIT License or the Apache

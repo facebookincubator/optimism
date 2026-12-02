@@ -1,0 +1,84 @@
+[
+  {
+    "name": "canonical",
+    "root_key_json": {
+      "key": "0EqyMnQrtKs6E2i9RhXk5tAiSrcaAWuvhSCjMsl3hzc=",
+      "prefix": "",
+      "algorithm": "ed25519-public"
+    },
+    "token": "endorsement.v1.eyJyZXN0cmljdGlvbnMiOlsidGltZW91dDoyMDAwIiwiaG9zdG5hbWU6ZXhhbXBsZS50ZXN0IiwidXJpLWhhbmRsZS1wcmVmaXg6L3YxIl0sImlkZW50aXR5Ijoic3ludGhldGljIiwicHVibGljX2tleSI6eyJrZXkiOiJvSnFsOUhwbldZQXYrVlg0M0MwcUZLWEpuU08rbC9oa0VuLzVPRFJWcFBBPSIsInByZWZpeCI6IiIsImFsZ29yaXRobSI6ImVkMjU1MTktcHVibGljIn19.VsCjlXf9AHFtPJl88AterpR0ily8In1_fPr9GNuRwEsM-v6dCnFyQHPd7P4tVgbM4RZjGuDxylTyBwR16CR8Aw.bGluZQoAw6k8Jj7wn5SR.dKAtzy-xhmD52j4ItgCC0u-kclm2SRvSr4FqxC0fSSV87q5TPyM069lHoBobRY7buT2Zm40guJvbJk13iWVKAw",
+    "identity": "synthetic",
+    "restrictions": [
+      "timeout:2000",
+      "hostname:example.test",
+      "uri-handle-prefix:/v1"
+    ],
+    "payload_b64": "bGluZQoAw6k8Jj7wn5SR"
+  },
+  {
+    "name": "pretty_ledger",
+    "root_key_json": {
+      "key": "0EqyMnQrtKs6E2i9RhXk5tAiSrcaAWuvhSCjMsl3hzc=",
+      "prefix": "",
+      "algorithm": "ed25519-public"
+    },
+    "token": "endorsement.v1.ewogICJyZXN0cmljdGlvbnMiOiBbCiAgICAidGltZW91dDoyMDAwIiwKICAgICJob3N0bmFtZTpleGFtcGxlLnRlc3QiLAogICAgInVyaS1oYW5kbGUtcHJlZml4Oi92MSIKICBdLAogICJpZGVudGl0eSI6ICJzeW50aGV0aWMiLAogICJwdWJsaWNfa2V5IjogewogICAgImtleSI6ICJvSnFsOUhwbldZQXYrVlg0M0MwcUZLWEpuU08rbC9oa0VuLzVPRFJWcFBBPSIsCiAgICAicHJlZml4IjogIiIsCiAgICAiYWxnb3JpdGhtIjogImVkMjU1MTktcHVibGljIgogIH0KfQ.nTjrxzz5GXRP9Ye5_77HAkzmR6iyCSRZ5Xi-okSC9kKy51DNX6iLQ-UVHsPthnEd8qz-k6VLtAke2z-jucYvCA.bGluZQoAw6k8Jj7wn5SR.dKAtzy-xhmD52j4ItgCC0u-kclm2SRvSr4FqxC0fSSV87q5TPyM069lHoBobRY7buT2Zm40guJvbJk13iWVKAw",
+    "identity": "synthetic",
+    "restrictions": [
+      "timeout:2000",
+      "hostname:example.test",
+      "uri-handle-prefix:/v1"
+    ],
+    "payload_b64": "bGluZQoAw6k8Jj7wn5SR"
+  },
+  {
+    "name": "unicode",
+    "root_key_json": {
+      "key": "0EqyMnQrtKs6E2i9RhXk5tAiSrcaAWuvhSCjMsl3hzc=",
+      "prefix": "",
+      "algorithm": "ed25519-public"
+    },
+    "token": "endorsement.v1.eyJyZXN0cmljdGlvbnMiOlsidGltZW91dDoyMDAwIiwiaG9zdG5hbWU6ZXhhbXBsZS50ZXN0IiwidXJpLWhhbmRsZS1wcmVmaXg6L3YxIl0sImlkZW50aXR5Ijoiw6lcdTAwM2NcdTAwMjZcdTAwM2Xwn5SRIiwicHVibGljX2tleSI6eyJrZXkiOiJvSnFsOUhwbldZQXYrVlg0M0MwcUZLWEpuU08rbC9oa0VuLzVPRFJWcFBBPSIsInByZWZpeCI6IiIsImFsZ29yaXRobSI6ImVkMjU1MTktcHVibGljIn19.roD43SMu11D3BxMpo4l5Sc7-XXIn3nO5cyQc7RX4GR44PjnkNAdQHjyhGxK5vrMAQaVSD6XBvVQH0dH1v-PxCA.bGluZQoAw6k8Jj7wn5SR.dKAtzy-xhmD52j4ItgCC0u-kclm2SRvSr4FqxC0fSSV87q5TPyM069lHoBobRY7buT2Zm40guJvbJk13iWVKAw",
+    "identity": "é\u003c\u0026\u003e🔑",
+    "restrictions": [
+      "timeout:2000",
+      "hostname:example.test",
+      "uri-handle-prefix:/v1"
+    ],
+    "payload_b64": "bGluZQoAw6k8Jj7wn5SR"
+  },
+  {
+    "name": "duplicate_custom",
+    "root_key_json": {
+      "key": "0EqyMnQrtKs6E2i9RhXk5tAiSrcaAWuvhSCjMsl3hzc=",
+      "prefix": "",
+      "algorithm": "ed25519-public"
+    },
+    "token": "endorsement.v1.eyJyZXN0cmljdGlvbnMiOlsidGltZW91dDoyMDAwIiwiaG9zdG5hbWU6ZXhhbXBsZS50ZXN0IiwidXJpLWhhbmRsZS1wcmVmaXg6L3YxIiwic2NvcGU6YSIsInNjb3BlOmIiXSwiaWRlbnRpdHkiOiJzeW50aGV0aWMiLCJwdWJsaWNfa2V5Ijp7ImtleSI6Im9KcWw5SHBuV1lBditWWDQzQzBxRktYSm5TTytsL2hrRW4vNU9EUlZwUEE9IiwicHJlZml4IjoiIiwiYWxnb3JpdGhtIjoiZWQyNTUxOS1wdWJsaWMifX0.M78drVaaprQkuCovrN-nOt76aBkn15esoWFTu98W2kITLg0ym5YwG4mQZV0hUIrQrA-NsfWFQ8YR35SCuaowCA.bGluZQoAw6k8Jj7wn5SR.dKAtzy-xhmD52j4ItgCC0u-kclm2SRvSr4FqxC0fSSV87q5TPyM069lHoBobRY7buT2Zm40guJvbJk13iWVKAw",
+    "identity": "synthetic",
+    "restrictions": [
+      "timeout:2000",
+      "hostname:example.test",
+      "uri-handle-prefix:/v1",
+      "scope:a",
+      "scope:b"
+    ],
+    "payload_b64": "bGluZQoAw6k8Jj7wn5SR"
+  },
+  {
+    "name": "prefixed_signature",
+    "root_key_json": {
+      "key": "0EqyMnQrtKs6E2i9RhXk5tAiSrcaAWuvhSCjMsl3hzc=",
+      "prefix": "",
+      "algorithm": "ed25519-public"
+    },
+    "token": "endorsement.v1.eyJyZXN0cmljdGlvbnMiOlsidGltZW91dDoyMDAwIiwiaG9zdG5hbWU6ZXhhbXBsZS50ZXN0IiwidXJpLWhhbmRsZS1wcmVmaXg6L3YxIl0sImlkZW50aXR5Ijoic3ludGhldGljIiwicHVibGljX2tleSI6eyJrZXkiOiJvSnFsOUhwbldZQXYrVlg0M0MwcUZLWEpuU08rbC9oa0VuLzVPRFJWcFBBPSIsInByZWZpeCI6ImRHVnpkQzF3Y21WbWFYZz0iLCJhbGdvcml0aG0iOiJlZDI1NTE5LXB1YmxpYyJ9fQ.rICySXVFgUaywPH32mGHCXeG-cWP_5J-x18-hzVTlxf5NfbnqqygtaU_bE8IZqaBlxkSVyoCspzdHDbTbsurAw.bGluZQoAw6k8Jj7wn5SR.dGVzdC1wcmVmaXh0oC3PL7GGYPnaPgi2AILS76RyWbZJG9KvgWrELR9JJXzurlM_IzTr2UegGhtFjtu5PZmbjSC4m9smTXeJZUoD",
+    "identity": "synthetic",
+    "restrictions": [
+      "timeout:2000",
+      "hostname:example.test",
+      "uri-handle-prefix:/v1"
+    ],
+    "payload_b64": "bGluZQoAw6k8Jj7wn5SR"
+  }
+]
