@@ -1,0 +1,23 @@
+[package]
+name = "axislab-notary"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Experimental Ed25519 delegation and endorsement primitives; not for production"
+repository = "https://github.com/facebookincubator/optimism"
+
+[lib]
+name = "notary"
+
+[dependencies]
+base64 = "=0.23.1"
+bon = "=3.10.3"
+curve25519-dalek = "=5.1.0"
+ed25519-dalek = { version = "=3.0.0", features = ["zeroize"] }
+rand = "=0.9.4"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+serde_with = { version = "=3.25.0", default-features = false, features = ["base64", "std", "macros"] }
+thiserror = "=2.0.21"

@@ -1,0 +1,39 @@
+name: Axis Lab Notary
+
+on:
+  pull_request:
+    paths:
+      - 'axislab/notary/**'
+      - '.github/workflows/axislab-notary.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'axislab/notary/**'
+      - '.github/workflows/axislab-notary.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        toolchain: ['1.88.0', '1.97.1']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Select public Rust toolchain
+        env:
+          TOOLCHAIN: ${{ matrix.toolchain }}
+        run: |
+          rustup toolchain install "$TOOLCHAIN" --profile minimal --component rustfmt,clippy
+          rustup default "$TOOLCHAIN"
+      - name: Format and tests
+        working-directory: axislab/notary
+        run: make fmt test example test-backend-features
+      - name: Clippy
+        working-directory: axislab/notary
+        run: make clippy
