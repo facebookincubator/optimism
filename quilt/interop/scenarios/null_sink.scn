@@ -1,0 +1,9 @@
+scenario null_sink
+sink null
+tracked a alpha 01
+use a ecdsa-sign
+clone a b
+declassify b x
+expect
+value 01
+end

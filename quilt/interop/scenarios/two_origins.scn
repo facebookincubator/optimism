@@ -1,0 +1,24 @@
+scenario two_origins
+sink recording
+tracked a alpha 01
+tracked b beta 02
+enforced c alpha 03
+use b sivmac-is-valid-mac
+derive a d
+use c ed25519-public-verify
+clone c e
+declassify d x
+declassify e y
+expect
+bind alpha 1
+bind beta 2
+bind alpha 3
+event 2 beta use sivmac-is-valid-mac
+event 1 alpha derive
+event 3 alpha use ed25519-public-verify
+event 3 alpha copy
+event 1 alpha declassify x
+value 01
+event 3 alpha declassify y
+value 03
+end

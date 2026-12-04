@@ -1,0 +1,17 @@
+scenario enforced_basic
+sink recording
+enforced e beta 0a0b
+use e aes256gcm-decrypt
+derive e f hkdf-sha256-derive
+use f ecdsa-verify
+clone e g
+declassify g export
+expect
+bind beta 1
+event 1 beta use aes256gcm-decrypt
+event 1 beta use hkdf-sha256-derive
+event 1 beta use ecdsa-verify
+event 1 beta copy
+event 1 beta declassify export
+value 0a0b
+end

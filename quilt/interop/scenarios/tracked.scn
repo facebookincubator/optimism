@@ -1,0 +1,18 @@
+scenario tracked_basic
+sink recording
+tracked a alpha 0102
+use a aes256gcm-encrypt
+raw a
+use a hmac-sha256-mac
+clone a b
+derive a c
+declassify b done
+expect
+bind alpha 1
+event 1 alpha use aes256gcm-encrypt
+event 1 alpha use hmac-sha256-mac
+event 1 alpha copy
+event 1 alpha derive
+event 1 alpha declassify done
+value 0102
+end

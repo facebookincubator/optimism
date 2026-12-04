@@ -1,0 +1,40 @@
+scenario all_labels
+sink recording
+tracked a alpha 00
+use a aes256gcm-encrypt
+use a aes256gcm-decrypt
+use a aes256gcm-siv-encrypt
+use a aes256gcm-siv-decrypt
+use a aes128gcm-encrypt
+use a aes128gcm-decrypt
+use a hmac-sha256-mac
+use a hmac-sha256-is-valid-mac
+use a sivmac-mac
+use a sivmac-is-valid-mac
+use a hkdf-sha256-derive
+use a ed25519-private-sign
+use a ed25519-public-verify
+use a mldsa65-private-sign
+use a mldsa65-public-verify
+use a ecdsa-sign
+use a ecdsa-verify
+expect
+bind alpha 1
+event 1 alpha use aes256gcm-encrypt
+event 1 alpha use aes256gcm-decrypt
+event 1 alpha use aes256gcm-siv-encrypt
+event 1 alpha use aes256gcm-siv-decrypt
+event 1 alpha use aes128gcm-encrypt
+event 1 alpha use aes128gcm-decrypt
+event 1 alpha use hmac-sha256-mac
+event 1 alpha use hmac-sha256-is-valid-mac
+event 1 alpha use sivmac-mac
+event 1 alpha use sivmac-is-valid-mac
+event 1 alpha use hkdf-sha256-derive
+event 1 alpha use ed25519-private-sign
+event 1 alpha use ed25519-public-verify
+event 1 alpha use mldsa65-private-sign
+event 1 alpha use mldsa65-public-verify
+event 1 alpha use ecdsa-sign
+event 1 alpha use ecdsa-verify
+end
