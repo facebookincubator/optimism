@@ -1,0 +1,13 @@
+[package]
+name = "quilt-interop"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Cross-implementation conformance tests for quilt-attribution"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/facebookincubator/optimism"
+publish = false
+
+[dev-dependencies]
+quilt-attribution = { path = "../quilt-attribution", version = "0.1.0" }
+quilt-attribution-crypto = { path = "../quilt-attribution-crypto", version = "0.1.0" }
