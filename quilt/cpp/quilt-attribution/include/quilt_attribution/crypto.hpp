@@ -111,23 +111,44 @@ struct AtomInfo<MlDsa65PublicPurpose> {
   static constexpr std::array<Row, 1> kRows{{{"verify", "mldsa65-public-verify"}}};
 };
 
-enum class EcdsaPurpose : std::uint8_t { kSign, kVerify };
+enum class EcdsaP256Purpose : std::uint8_t { kSign, kVerify };
 template <>
-struct AtomInfo<EcdsaPurpose> {
-  static constexpr std::string_view kAlgorithm = "ecdsa";
+struct AtomInfo<EcdsaP256Purpose> {
+  static constexpr std::string_view kAlgorithm = "ecdsa-p256";
   static constexpr std::string_view kKind = "sign";
-  static constexpr std::array<Row, 2> kRows{{{"sign", "ecdsa-sign"}, {"verify", "ecdsa-verify"}}};
+  static constexpr std::array<Row, 2> kRows{{{"sign", "ecdsa-p256-sign"},
+                                             {"verify", "ecdsa-p256-verify"}}};
+};
+
+enum class EcdsaP384Purpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<EcdsaP384Purpose> {
+  static constexpr std::string_view kAlgorithm = "ecdsa-p384";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{{"sign", "ecdsa-p384-sign"},
+                                             {"verify", "ecdsa-p384-verify"}}};
+};
+
+enum class EcdsaUnknownPurpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<EcdsaUnknownPurpose> {
+  static constexpr std::string_view kAlgorithm = "ecdsa-unknown";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{{"sign", "ecdsa-unknown-sign"},
+                                             {"verify", "ecdsa-unknown-verify"}}};
 };
 
 using AeadPurpose = std::variant<Aes256GcmPurpose, Aes256GcmSivPurpose, Aes128GcmPurpose>;
 using MacPurpose = std::variant<HmacSha256Purpose, SivMacPurpose>;
 using KdfPurpose = std::variant<HkdfSha256Purpose>;
 using SignPurpose = std::variant<Ed25519PrivatePurpose, Ed25519PublicPurpose,
-                                 MlDsa65PrivatePurpose, MlDsa65PublicPurpose, EcdsaPurpose>;
+                                 MlDsa65PrivatePurpose, MlDsa65PublicPurpose, EcdsaP256Purpose,
+                                 EcdsaP384Purpose, EcdsaUnknownPurpose>;
 using AnyCryptoPurpose =
     std::variant<Aes256GcmPurpose, Aes256GcmSivPurpose, Aes128GcmPurpose, HmacSha256Purpose,
                  SivMacPurpose, HkdfSha256Purpose, Ed25519PrivatePurpose, Ed25519PublicPurpose,
-                 MlDsa65PrivatePurpose, MlDsa65PublicPurpose, EcdsaPurpose>;
+                 MlDsa65PrivatePurpose, MlDsa65PublicPurpose, EcdsaP256Purpose,
+                 EcdsaP384Purpose, EcdsaUnknownPurpose>;
 
 template <typename Atom, std::enable_if_t<std::is_enum_v<Atom>, int> = 0>
 constexpr std::string_view kind(Atom) {
@@ -193,7 +214,9 @@ inline std::optional<AnyCryptoPurpose> purpose_from_label(std::string_view label
                      find_label_in<Ed25519PublicPurpose>(label, out) ||
                      find_label_in<MlDsa65PrivatePurpose>(label, out) ||
                      find_label_in<MlDsa65PublicPurpose>(label, out) ||
-                     find_label_in<EcdsaPurpose>(label, out);
+                     find_label_in<EcdsaP256Purpose>(label, out) ||
+                     find_label_in<EcdsaP384Purpose>(label, out) ||
+                     find_label_in<EcdsaUnknownPurpose>(label, out);
   if (!found) {
     return std::nullopt;
   }

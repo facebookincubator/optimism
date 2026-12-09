@@ -172,12 +172,30 @@ atom!(
     [(Verify, "verify", "mldsa65-public-verify"),]
 );
 atom!(
-    EcdsaPurpose,
-    "ecdsa",
+    EcdsaP256Purpose,
+    "ecdsa-p256",
     "sign",
     [
-        (Sign, "sign", "ecdsa-sign"),
-        (Verify, "verify", "ecdsa-verify"),
+        (Sign, "sign", "ecdsa-p256-sign"),
+        (Verify, "verify", "ecdsa-p256-verify"),
+    ]
+);
+atom!(
+    EcdsaP384Purpose,
+    "ecdsa-p384",
+    "sign",
+    [
+        (Sign, "sign", "ecdsa-p384-sign"),
+        (Verify, "verify", "ecdsa-p384-verify"),
+    ]
+);
+atom!(
+    EcdsaUnknownPurpose,
+    "ecdsa-unknown",
+    "sign",
+    [
+        (Sign, "sign", "ecdsa-unknown-sign"),
+        (Verify, "verify", "ecdsa-unknown-verify"),
     ]
 );
 
@@ -201,7 +219,9 @@ union!(SignPurpose {
     Ed25519Public(Ed25519PublicPurpose),
     MlDsa65Private(MlDsa65PrivatePurpose),
     MlDsa65Public(MlDsa65PublicPurpose),
-    Ecdsa(EcdsaPurpose),
+    EcdsaP256(EcdsaP256Purpose),
+    EcdsaP384(EcdsaP384Purpose),
+    EcdsaUnknown(EcdsaUnknownPurpose),
 });
 
 union!(AnyCryptoPurpose {
@@ -215,7 +235,9 @@ union!(AnyCryptoPurpose {
     Ed25519Public(Ed25519PublicPurpose),
     MlDsa65Private(MlDsa65PrivatePurpose),
     MlDsa65Public(MlDsa65PublicPurpose),
-    Ecdsa(EcdsaPurpose),
+    EcdsaP256(EcdsaP256Purpose),
+    EcdsaP384(EcdsaP384Purpose),
+    EcdsaUnknown(EcdsaUnknownPurpose),
 });
 
 #[derive(Clone, PartialEq, Eq)]

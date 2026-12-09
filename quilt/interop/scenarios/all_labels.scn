@@ -16,8 +16,12 @@ use a ed25519-private-sign
 use a ed25519-public-verify
 use a mldsa65-private-sign
 use a mldsa65-public-verify
-use a ecdsa-sign
-use a ecdsa-verify
+use a ecdsa-p256-sign
+use a ecdsa-p256-verify
+use a ecdsa-p384-sign
+use a ecdsa-p384-verify
+use a ecdsa-unknown-sign
+use a ecdsa-unknown-verify
 expect
 bind alpha 1
 event 1 alpha use aes256gcm-encrypt
@@ -35,6 +39,10 @@ event 1 alpha use ed25519-private-sign
 event 1 alpha use ed25519-public-verify
 event 1 alpha use mldsa65-private-sign
 event 1 alpha use mldsa65-public-verify
-event 1 alpha use ecdsa-sign
-event 1 alpha use ecdsa-verify
+event 1 alpha use ecdsa-p256-sign
+event 1 alpha use ecdsa-p256-verify
+event 1 alpha use ecdsa-p384-sign
+event 1 alpha use ecdsa-p384-verify
+event 1 alpha use ecdsa-unknown-sign
+event 1 alpha use ecdsa-unknown-verify
 end

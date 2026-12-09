@@ -24,8 +24,12 @@ fn all_atom_labels() -> Vec<&'static str> {
         Ed25519PublicPurpose::Verify.label(),
         MlDsa65PrivatePurpose::Sign.label(),
         MlDsa65PublicPurpose::Verify.label(),
-        EcdsaPurpose::Sign.label(),
-        EcdsaPurpose::Verify.label(),
+        EcdsaP256Purpose::Sign.label(),
+        EcdsaP256Purpose::Verify.label(),
+        EcdsaP384Purpose::Sign.label(),
+        EcdsaP384Purpose::Verify.label(),
+        EcdsaUnknownPurpose::Sign.label(),
+        EcdsaUnknownPurpose::Verify.label(),
     ]
 }
 
@@ -36,7 +40,7 @@ fn atom_labels_are_unique() {
     labels.sort_unstable();
     labels.dedup();
     assert_eq!(labels.len(), total);
-    assert_eq!(total, 17);
+    assert_eq!(total, 21);
 }
 
 #[test]
@@ -51,8 +55,9 @@ fn atom_metadata_matches_table() {
     assert_eq!(Ed25519PublicPurpose::Verify.algorithm(), "ed25519-public");
     assert_eq!(MlDsa65PrivatePurpose::Sign.algorithm(), "mldsa65-private");
     assert_eq!(MlDsa65PublicPurpose::Verify.algorithm(), "mldsa65-public");
-    assert_eq!(EcdsaPurpose::Sign.kind(), "sign");
-    assert_eq!(EcdsaPurpose::Verify.operation(), "verify");
+    assert_eq!(EcdsaP256Purpose::Sign.kind(), "sign");
+    assert_eq!(EcdsaP384Purpose::Verify.operation(), "verify");
+    assert_eq!(EcdsaUnknownPurpose::Sign.algorithm(), "ecdsa-unknown");
 }
 
 #[test]
@@ -66,8 +71,8 @@ fn unions_delegate_to_constituents() {
         "isValidMac"
     );
     assert_eq!(
-        SignPurpose::from(EcdsaPurpose::Verify).algorithm(),
-        "ecdsa"
+        SignPurpose::from(EcdsaP384Purpose::Verify).algorithm(),
+        "ecdsa-p384"
     );
     assert_eq!(KdfPurpose::from(HkdfSha256Purpose::Derive).kind(), "kdf");
 }
@@ -88,8 +93,18 @@ fn lifting_into_any_preserves_metadata() {
 fn union_from_covers_every_atom_in_any() {
     let aes = AnyCryptoPurpose::from(Aes128GcmPurpose::Encrypt);
     assert_eq!(aes.label(), "aes128gcm-encrypt");
-    let ecdsa = AnyCryptoPurpose::from(EcdsaPurpose::Sign);
-    assert_eq!(ecdsa.label(), "ecdsa-sign");
+    assert_eq!(
+        AnyCryptoPurpose::from(EcdsaP256Purpose::Sign).label(),
+        "ecdsa-p256-sign"
+    );
+    assert_eq!(
+        AnyCryptoPurpose::from(EcdsaP384Purpose::Sign).label(),
+        "ecdsa-p384-sign"
+    );
+    assert_eq!(
+        AnyCryptoPurpose::from(EcdsaUnknownPurpose::Sign).label(),
+        "ecdsa-unknown-sign"
+    );
 }
 
 #[test]

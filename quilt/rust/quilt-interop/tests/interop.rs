@@ -64,8 +64,12 @@ fn purpose_from_label(label: &str) -> AnyCryptoPurpose {
         "ed25519-public-verify" => Ed25519PublicPurpose::Verify.into(),
         "mldsa65-private-sign" => MlDsa65PrivatePurpose::Sign.into(),
         "mldsa65-public-verify" => MlDsa65PublicPurpose::Verify.into(),
-        "ecdsa-sign" => EcdsaPurpose::Sign.into(),
-        "ecdsa-verify" => EcdsaPurpose::Verify.into(),
+        "ecdsa-p256-sign" => EcdsaP256Purpose::Sign.into(),
+        "ecdsa-p256-verify" => EcdsaP256Purpose::Verify.into(),
+        "ecdsa-p384-sign" => EcdsaP384Purpose::Sign.into(),
+        "ecdsa-p384-verify" => EcdsaP384Purpose::Verify.into(),
+        "ecdsa-unknown-sign" => EcdsaUnknownPurpose::Sign.into(),
+        "ecdsa-unknown-verify" => EcdsaUnknownPurpose::Verify.into(),
         other => panic!("unknown purpose label {other:?}"),
     }
 }

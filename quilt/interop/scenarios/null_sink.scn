@@ -1,7 +1,7 @@
 scenario null_sink
 sink null
 tracked a alpha 01
-use a ecdsa-sign
+use a ecdsa-p256-sign
 clone a b
 declassify b x
 expect
