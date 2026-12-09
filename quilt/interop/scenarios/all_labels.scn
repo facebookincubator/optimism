@@ -30,6 +30,38 @@ use a ecdsa-secp256k1-sign
 use a ecdsa-secp256k1-verify
 use a ecdsa-unknown-sign
 use a ecdsa-unknown-verify
+use a rsa-pss-1024-sign
+use a rsa-pss-1024-verify
+use a rsa-pss-2048-sign
+use a rsa-pss-2048-verify
+use a rsa-pss-3072-sign
+use a rsa-pss-3072-verify
+use a rsa-pss-4096-sign
+use a rsa-pss-4096-verify
+use a rsa-pss-8192-sign
+use a rsa-pss-8192-verify
+use a rsa-pss-other-sign
+use a rsa-pss-other-verify
+use a rsa-pkcs1v15-1024-sign
+use a rsa-pkcs1v15-1024-verify
+use a rsa-pkcs1v15-2048-sign
+use a rsa-pkcs1v15-2048-verify
+use a rsa-pkcs1v15-3072-sign
+use a rsa-pkcs1v15-3072-verify
+use a rsa-pkcs1v15-4096-sign
+use a rsa-pkcs1v15-4096-verify
+use a rsa-pkcs1v15-8192-sign
+use a rsa-pkcs1v15-8192-verify
+use a rsa-pkcs1v15-other-sign
+use a rsa-pkcs1v15-other-verify
+use a rsa-unknown-sign
+use a rsa-unknown-verify
+use a mldsa44-private-sign
+use a mldsa44-public-verify
+use a mldsa87-private-sign
+use a mldsa87-public-verify
+use a x25519-derive
+use a x448-derive
 expect
 bind alpha 1
 event 1 alpha use aes256gcm-encrypt
@@ -61,4 +93,36 @@ event 1 alpha use ecdsa-secp256k1-sign
 event 1 alpha use ecdsa-secp256k1-verify
 event 1 alpha use ecdsa-unknown-sign
 event 1 alpha use ecdsa-unknown-verify
+event 1 alpha use rsa-pss-1024-sign
+event 1 alpha use rsa-pss-1024-verify
+event 1 alpha use rsa-pss-2048-sign
+event 1 alpha use rsa-pss-2048-verify
+event 1 alpha use rsa-pss-3072-sign
+event 1 alpha use rsa-pss-3072-verify
+event 1 alpha use rsa-pss-4096-sign
+event 1 alpha use rsa-pss-4096-verify
+event 1 alpha use rsa-pss-8192-sign
+event 1 alpha use rsa-pss-8192-verify
+event 1 alpha use rsa-pss-other-sign
+event 1 alpha use rsa-pss-other-verify
+event 1 alpha use rsa-pkcs1v15-1024-sign
+event 1 alpha use rsa-pkcs1v15-1024-verify
+event 1 alpha use rsa-pkcs1v15-2048-sign
+event 1 alpha use rsa-pkcs1v15-2048-verify
+event 1 alpha use rsa-pkcs1v15-3072-sign
+event 1 alpha use rsa-pkcs1v15-3072-verify
+event 1 alpha use rsa-pkcs1v15-4096-sign
+event 1 alpha use rsa-pkcs1v15-4096-verify
+event 1 alpha use rsa-pkcs1v15-8192-sign
+event 1 alpha use rsa-pkcs1v15-8192-verify
+event 1 alpha use rsa-pkcs1v15-other-sign
+event 1 alpha use rsa-pkcs1v15-other-verify
+event 1 alpha use rsa-unknown-sign
+event 1 alpha use rsa-unknown-verify
+event 1 alpha use mldsa44-private-sign
+event 1 alpha use mldsa44-public-verify
+event 1 alpha use mldsa87-private-sign
+event 1 alpha use mldsa87-public-verify
+event 1 alpha use x25519-derive
+event 1 alpha use x448-derive
 end

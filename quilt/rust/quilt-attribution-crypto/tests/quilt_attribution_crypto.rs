@@ -38,6 +38,38 @@ fn all_atom_labels() -> Vec<&'static str> {
         EcdsaSecp256k1Purpose::Verify.label(),
         EcdsaUnknownPurpose::Sign.label(),
         EcdsaUnknownPurpose::Verify.label(),
+        RsaPss1024Purpose::Sign.label(),
+        RsaPss1024Purpose::Verify.label(),
+        RsaPss2048Purpose::Sign.label(),
+        RsaPss2048Purpose::Verify.label(),
+        RsaPss3072Purpose::Sign.label(),
+        RsaPss3072Purpose::Verify.label(),
+        RsaPss4096Purpose::Sign.label(),
+        RsaPss4096Purpose::Verify.label(),
+        RsaPss8192Purpose::Sign.label(),
+        RsaPss8192Purpose::Verify.label(),
+        RsaPssOtherPurpose::Sign.label(),
+        RsaPssOtherPurpose::Verify.label(),
+        RsaPkcs1v151024Purpose::Sign.label(),
+        RsaPkcs1v151024Purpose::Verify.label(),
+        RsaPkcs1v152048Purpose::Sign.label(),
+        RsaPkcs1v152048Purpose::Verify.label(),
+        RsaPkcs1v153072Purpose::Sign.label(),
+        RsaPkcs1v153072Purpose::Verify.label(),
+        RsaPkcs1v154096Purpose::Sign.label(),
+        RsaPkcs1v154096Purpose::Verify.label(),
+        RsaPkcs1v158192Purpose::Sign.label(),
+        RsaPkcs1v158192Purpose::Verify.label(),
+        RsaPkcs1v15OtherPurpose::Sign.label(),
+        RsaPkcs1v15OtherPurpose::Verify.label(),
+        RsaUnknownPurpose::Sign.label(),
+        RsaUnknownPurpose::Verify.label(),
+        MlDsa44PrivatePurpose::Sign.label(),
+        MlDsa44PublicPurpose::Verify.label(),
+        MlDsa87PrivatePurpose::Sign.label(),
+        MlDsa87PublicPurpose::Verify.label(),
+        X25519Purpose::Derive.label(),
+        X448Purpose::Derive.label(),
     ]
 }
 
@@ -48,7 +80,7 @@ fn atom_labels_are_unique() {
     labels.sort_unstable();
     labels.dedup();
     assert_eq!(labels.len(), total);
-    assert_eq!(total, 29);
+    assert_eq!(total, 61);
 }
 
 #[test]

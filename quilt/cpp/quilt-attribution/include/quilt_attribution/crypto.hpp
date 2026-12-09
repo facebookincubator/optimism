@@ -14,6 +14,7 @@
 #include <optional>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 #include <variant>
 
 namespace quilt_attribution::crypto {
@@ -174,19 +175,260 @@ struct AtomInfo<EcdsaUnknownPurpose> {
                                              {"verify", "ecdsa-unknown-verify"}}};
 };
 
+enum class RsaPss1024Purpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPss1024Purpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pss-1024";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pss-1024-sign"},
+      {"verify", "rsa-pss-1024-verify"}}};
+};
+
+enum class RsaPss2048Purpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPss2048Purpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pss-2048";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pss-2048-sign"},
+      {"verify", "rsa-pss-2048-verify"}}};
+};
+
+enum class RsaPss3072Purpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPss3072Purpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pss-3072";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pss-3072-sign"},
+      {"verify", "rsa-pss-3072-verify"}}};
+};
+
+enum class RsaPss4096Purpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPss4096Purpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pss-4096";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pss-4096-sign"},
+      {"verify", "rsa-pss-4096-verify"}}};
+};
+
+enum class RsaPss8192Purpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPss8192Purpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pss-8192";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pss-8192-sign"},
+      {"verify", "rsa-pss-8192-verify"}}};
+};
+
+enum class RsaPssOtherPurpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPssOtherPurpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pss-other";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pss-other-sign"},
+      {"verify", "rsa-pss-other-verify"}}};
+};
+
+enum class RsaPkcs1v151024Purpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPkcs1v151024Purpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pkcs1v15-1024";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pkcs1v15-1024-sign"},
+      {"verify", "rsa-pkcs1v15-1024-verify"}}};
+};
+
+enum class RsaPkcs1v152048Purpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPkcs1v152048Purpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pkcs1v15-2048";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pkcs1v15-2048-sign"},
+      {"verify", "rsa-pkcs1v15-2048-verify"}}};
+};
+
+enum class RsaPkcs1v153072Purpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPkcs1v153072Purpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pkcs1v15-3072";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pkcs1v15-3072-sign"},
+      {"verify", "rsa-pkcs1v15-3072-verify"}}};
+};
+
+enum class RsaPkcs1v154096Purpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPkcs1v154096Purpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pkcs1v15-4096";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pkcs1v15-4096-sign"},
+      {"verify", "rsa-pkcs1v15-4096-verify"}}};
+};
+
+enum class RsaPkcs1v158192Purpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPkcs1v158192Purpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pkcs1v15-8192";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pkcs1v15-8192-sign"},
+      {"verify", "rsa-pkcs1v15-8192-verify"}}};
+};
+
+enum class RsaPkcs1v15OtherPurpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaPkcs1v15OtherPurpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-pkcs1v15-other";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-pkcs1v15-other-sign"},
+      {"verify", "rsa-pkcs1v15-other-verify"}}};
+};
+
+enum class RsaUnknownPurpose : std::uint8_t { kSign, kVerify };
+template <>
+struct AtomInfo<RsaUnknownPurpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-unknown";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 2> kRows{{
+      {"sign", "rsa-unknown-sign"},
+      {"verify", "rsa-unknown-verify"}}};
+};
+
+enum class MlDsa44PrivatePurpose : std::uint8_t { kSign };
+template <>
+struct AtomInfo<MlDsa44PrivatePurpose> {
+  static constexpr std::string_view kAlgorithm = "mldsa44-private";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 1> kRows{{
+      {"sign", "mldsa44-private-sign"}}};
+};
+
+enum class MlDsa44PublicPurpose : std::uint8_t { kVerify };
+template <>
+struct AtomInfo<MlDsa44PublicPurpose> {
+  static constexpr std::string_view kAlgorithm = "mldsa44-public";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 1> kRows{{
+      {"verify", "mldsa44-public-verify"}}};
+};
+
+enum class MlDsa87PrivatePurpose : std::uint8_t { kSign };
+template <>
+struct AtomInfo<MlDsa87PrivatePurpose> {
+  static constexpr std::string_view kAlgorithm = "mldsa87-private";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 1> kRows{{
+      {"sign", "mldsa87-private-sign"}}};
+};
+
+enum class MlDsa87PublicPurpose : std::uint8_t { kVerify };
+template <>
+struct AtomInfo<MlDsa87PublicPurpose> {
+  static constexpr std::string_view kAlgorithm = "mldsa87-public";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 1> kRows{{
+      {"verify", "mldsa87-public-verify"}}};
+};
+
+enum class X25519Purpose : std::uint8_t { kDerive };
+template <>
+struct AtomInfo<X25519Purpose> {
+  static constexpr std::string_view kAlgorithm = "x25519";
+  static constexpr std::string_view kKind = "key-agreement";
+  static constexpr std::array<Row, 1> kRows{{
+      {"deriveKey", "x25519-derive"}}};
+};
+
+enum class X448Purpose : std::uint8_t { kDerive };
+template <>
+struct AtomInfo<X448Purpose> {
+  static constexpr std::string_view kAlgorithm = "x448";
+  static constexpr std::string_view kKind = "key-agreement";
+  static constexpr std::array<Row, 1> kRows{{
+      {"deriveKey", "x448-derive"}}};
+};
+
 using AeadPurpose = std::variant<Aes256GcmPurpose, Aes256GcmSivPurpose, Aes128GcmPurpose>;
 using MacPurpose = std::variant<HmacSha256Purpose, SivMacPurpose>;
 using KdfPurpose = std::variant<HkdfSha256Purpose>;
-using SignPurpose = std::variant<Ed25519PrivatePurpose, Ed25519PublicPurpose,
-                                 MlDsa65PrivatePurpose, MlDsa65PublicPurpose, EcdsaP256Purpose,
-                                 EcdsaP384Purpose, EcdsaP192Purpose, EcdsaP224Purpose,
-                                 EcdsaP521Purpose, EcdsaSecp256k1Purpose, EcdsaUnknownPurpose>;
-using AnyCryptoPurpose =
-    std::variant<Aes256GcmPurpose, Aes256GcmSivPurpose, Aes128GcmPurpose, HmacSha256Purpose,
-                 SivMacPurpose, HkdfSha256Purpose, Ed25519PrivatePurpose, Ed25519PublicPurpose,
-                 MlDsa65PrivatePurpose, MlDsa65PublicPurpose, EcdsaP256Purpose,
-                 EcdsaP384Purpose, EcdsaP192Purpose, EcdsaP224Purpose,
-                                 EcdsaP521Purpose, EcdsaSecp256k1Purpose, EcdsaUnknownPurpose>;
+using KeyAgreementPurpose = std::variant<X25519Purpose, X448Purpose>;
+using SignPurpose = std::variant<
+    Ed25519PrivatePurpose,
+    Ed25519PublicPurpose,
+    MlDsa65PrivatePurpose,
+    MlDsa65PublicPurpose,
+    EcdsaP256Purpose,
+    EcdsaP384Purpose,
+    EcdsaP192Purpose,
+    EcdsaP224Purpose,
+    EcdsaP521Purpose,
+    EcdsaSecp256k1Purpose,
+    EcdsaUnknownPurpose,
+    RsaPss1024Purpose,
+    RsaPss2048Purpose,
+    RsaPss3072Purpose,
+    RsaPss4096Purpose,
+    RsaPss8192Purpose,
+    RsaPssOtherPurpose,
+    RsaPkcs1v151024Purpose,
+    RsaPkcs1v152048Purpose,
+    RsaPkcs1v153072Purpose,
+    RsaPkcs1v154096Purpose,
+    RsaPkcs1v158192Purpose,
+    RsaPkcs1v15OtherPurpose,
+    RsaUnknownPurpose,
+    MlDsa44PrivatePurpose,
+    MlDsa44PublicPurpose,
+    MlDsa87PrivatePurpose,
+    MlDsa87PublicPurpose>;
+using AnyCryptoPurpose = std::variant<
+    Aes256GcmPurpose,
+    Aes256GcmSivPurpose,
+    Aes128GcmPurpose,
+    HmacSha256Purpose,
+    SivMacPurpose,
+    HkdfSha256Purpose,
+    Ed25519PrivatePurpose,
+    Ed25519PublicPurpose,
+    MlDsa65PrivatePurpose,
+    MlDsa65PublicPurpose,
+    EcdsaP256Purpose,
+    EcdsaP384Purpose,
+    EcdsaP192Purpose,
+    EcdsaP224Purpose,
+    EcdsaP521Purpose,
+    EcdsaSecp256k1Purpose,
+    EcdsaUnknownPurpose,
+    RsaPss1024Purpose,
+    RsaPss2048Purpose,
+    RsaPss3072Purpose,
+    RsaPss4096Purpose,
+    RsaPss8192Purpose,
+    RsaPssOtherPurpose,
+    RsaPkcs1v151024Purpose,
+    RsaPkcs1v152048Purpose,
+    RsaPkcs1v153072Purpose,
+    RsaPkcs1v154096Purpose,
+    RsaPkcs1v158192Purpose,
+    RsaPkcs1v15OtherPurpose,
+    RsaUnknownPurpose,
+    MlDsa44PrivatePurpose,
+    MlDsa44PublicPurpose,
+    MlDsa87PrivatePurpose,
+    MlDsa87PublicPurpose,
+    X25519Purpose,
+    X448Purpose>;
 
 template <typename Atom, std::enable_if_t<std::is_enum_v<Atom>, int> = 0>
 constexpr std::string_view kind(Atom) {
@@ -240,26 +482,15 @@ bool find_label_in(std::string_view label, AnyCryptoPurpose& out) {
   return false;
 }
 
+template <std::size_t... I>
+bool find_purpose_label(
+    std::string_view label, AnyCryptoPurpose& out, std::index_sequence<I...>) {
+  return (find_label_in<std::variant_alternative_t<I, AnyCryptoPurpose>>(label, out) || ...);
+}
+
 inline std::optional<AnyCryptoPurpose> purpose_from_label(std::string_view label) {
   AnyCryptoPurpose out;
-  const bool found = find_label_in<Aes256GcmPurpose>(label, out) ||
-                     find_label_in<Aes256GcmSivPurpose>(label, out) ||
-                     find_label_in<Aes128GcmPurpose>(label, out) ||
-                     find_label_in<HmacSha256Purpose>(label, out) ||
-                     find_label_in<SivMacPurpose>(label, out) ||
-                     find_label_in<HkdfSha256Purpose>(label, out) ||
-                     find_label_in<Ed25519PrivatePurpose>(label, out) ||
-                     find_label_in<Ed25519PublicPurpose>(label, out) ||
-                     find_label_in<MlDsa65PrivatePurpose>(label, out) ||
-                     find_label_in<MlDsa65PublicPurpose>(label, out) ||
-                     find_label_in<EcdsaP256Purpose>(label, out) ||
-                     find_label_in<EcdsaP384Purpose>(label, out) ||
-                     find_label_in<EcdsaP192Purpose>(label, out) ||
-                     find_label_in<EcdsaP224Purpose>(label, out) ||
-                     find_label_in<EcdsaP521Purpose>(label, out) ||
-                     find_label_in<EcdsaSecp256k1Purpose>(label, out) ||
-                     find_label_in<EcdsaUnknownPurpose>(label, out);
-  if (!found) {
+  if (!find_purpose_label(label, out, std::make_index_sequence<std::variant_size_v<AnyCryptoPurpose>>{})) {
     return std::nullopt;
   }
   return out;
