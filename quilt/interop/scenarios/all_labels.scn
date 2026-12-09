@@ -20,6 +20,14 @@ use a ecdsa-p256-sign
 use a ecdsa-p256-verify
 use a ecdsa-p384-sign
 use a ecdsa-p384-verify
+use a ecdsa-p192-sign
+use a ecdsa-p192-verify
+use a ecdsa-p224-sign
+use a ecdsa-p224-verify
+use a ecdsa-p521-sign
+use a ecdsa-p521-verify
+use a ecdsa-secp256k1-sign
+use a ecdsa-secp256k1-verify
 use a ecdsa-unknown-sign
 use a ecdsa-unknown-verify
 expect
@@ -43,6 +51,14 @@ event 1 alpha use ecdsa-p256-sign
 event 1 alpha use ecdsa-p256-verify
 event 1 alpha use ecdsa-p384-sign
 event 1 alpha use ecdsa-p384-verify
+event 1 alpha use ecdsa-p192-sign
+event 1 alpha use ecdsa-p192-verify
+event 1 alpha use ecdsa-p224-sign
+event 1 alpha use ecdsa-p224-verify
+event 1 alpha use ecdsa-p521-sign
+event 1 alpha use ecdsa-p521-verify
+event 1 alpha use ecdsa-secp256k1-sign
+event 1 alpha use ecdsa-secp256k1-verify
 event 1 alpha use ecdsa-unknown-sign
 event 1 alpha use ecdsa-unknown-verify
 end

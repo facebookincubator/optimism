@@ -28,6 +28,14 @@ fn all_atom_labels() -> Vec<&'static str> {
         EcdsaP256Purpose::Verify.label(),
         EcdsaP384Purpose::Sign.label(),
         EcdsaP384Purpose::Verify.label(),
+        EcdsaP192Purpose::Sign.label(),
+        EcdsaP192Purpose::Verify.label(),
+        EcdsaP224Purpose::Sign.label(),
+        EcdsaP224Purpose::Verify.label(),
+        EcdsaP521Purpose::Sign.label(),
+        EcdsaP521Purpose::Verify.label(),
+        EcdsaSecp256k1Purpose::Sign.label(),
+        EcdsaSecp256k1Purpose::Verify.label(),
         EcdsaUnknownPurpose::Sign.label(),
         EcdsaUnknownPurpose::Verify.label(),
     ]
@@ -40,7 +48,7 @@ fn atom_labels_are_unique() {
     labels.sort_unstable();
     labels.dedup();
     assert_eq!(labels.len(), total);
-    assert_eq!(total, 21);
+    assert_eq!(total, 29);
 }
 
 #[test]

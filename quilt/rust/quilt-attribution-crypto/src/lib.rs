@@ -190,6 +190,42 @@ atom!(
     ]
 );
 atom!(
+    EcdsaP192Purpose,
+    "ecdsa-p192",
+    "sign",
+    [
+        (Sign, "sign", "ecdsa-p192-sign"),
+        (Verify, "verify", "ecdsa-p192-verify"),
+    ]
+);
+atom!(
+    EcdsaP224Purpose,
+    "ecdsa-p224",
+    "sign",
+    [
+        (Sign, "sign", "ecdsa-p224-sign"),
+        (Verify, "verify", "ecdsa-p224-verify"),
+    ]
+);
+atom!(
+    EcdsaP521Purpose,
+    "ecdsa-p521",
+    "sign",
+    [
+        (Sign, "sign", "ecdsa-p521-sign"),
+        (Verify, "verify", "ecdsa-p521-verify"),
+    ]
+);
+atom!(
+    EcdsaSecp256k1Purpose,
+    "ecdsa-secp256k1",
+    "sign",
+    [
+        (Sign, "sign", "ecdsa-secp256k1-sign"),
+        (Verify, "verify", "ecdsa-secp256k1-verify"),
+    ]
+);
+atom!(
     EcdsaUnknownPurpose,
     "ecdsa-unknown",
     "sign",
@@ -221,6 +257,10 @@ union!(SignPurpose {
     MlDsa65Public(MlDsa65PublicPurpose),
     EcdsaP256(EcdsaP256Purpose),
     EcdsaP384(EcdsaP384Purpose),
+    EcdsaP192(EcdsaP192Purpose),
+    EcdsaP224(EcdsaP224Purpose),
+    EcdsaP521(EcdsaP521Purpose),
+    EcdsaSecp256k1(EcdsaSecp256k1Purpose),
     EcdsaUnknown(EcdsaUnknownPurpose),
 });
 
@@ -237,6 +277,10 @@ union!(AnyCryptoPurpose {
     MlDsa65Public(MlDsa65PublicPurpose),
     EcdsaP256(EcdsaP256Purpose),
     EcdsaP384(EcdsaP384Purpose),
+    EcdsaP192(EcdsaP192Purpose),
+    EcdsaP224(EcdsaP224Purpose),
+    EcdsaP521(EcdsaP521Purpose),
+    EcdsaSecp256k1(EcdsaSecp256k1Purpose),
     EcdsaUnknown(EcdsaUnknownPurpose),
 });
 
