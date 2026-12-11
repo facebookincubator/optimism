@@ -62,6 +62,50 @@ use a mldsa87-private-sign
 use a mldsa87-public-verify
 use a x25519-derive
 use a x448-derive
+use a aes128-cmac-mac
+use a aes128-cmac-is-valid-mac
+use a aes256-cmac-mac
+use a aes256-cmac-is-valid-mac
+use a rsa-kem-raw-encapsulate
+use a rsa-kem-raw-decapsulate
+use a aes128ctr-encrypt
+use a aes128ctr-decrypt
+use a ecdh-p256-derive
+use a ecdh-unknown-derive
+use a ed25519ph-private-sign
+use a ed25519ph-public-verify
+use a edwards25519-multiply
+use a edwards25519-multiply-no-clamp
+use a edwards25519-multiply-base
+use a edwards25519-multiply-base-no-clamp
+use a ristretto255-multiply
+use a ristretto255-multiply-base
+use a x25519-blake2b-derive-client-session-keys
+use a x25519-blake2b-derive-server-session-keys
+use a curve25519-xsalsa20-poly1305-box-encrypt
+use a curve25519-xsalsa20-poly1305-box-decrypt
+use a curve25519-xsalsa20-poly1305-box-seal
+use a curve25519-xsalsa20-poly1305-box-open-sealed
+use a curve25519-xsalsa20-poly1305-box-precompute
+use a curve25519-xchacha20-poly1305-box-encrypt
+use a curve25519-xchacha20-poly1305-box-decrypt
+use a curve25519-xchacha20-poly1305-box-seal
+use a curve25519-xchacha20-poly1305-box-open-sealed
+use a curve25519-xchacha20-poly1305-box-precompute
+use a xsalsa20-poly1305-secretbox-encrypt
+use a xsalsa20-poly1305-secretbox-decrypt
+use a xchacha20-poly1305-secretbox-encrypt
+use a xchacha20-poly1305-secretbox-decrypt
+use a chacha20-poly1305-encrypt
+use a chacha20-poly1305-decrypt
+use a chacha20-poly1305-ietf-encrypt
+use a chacha20-poly1305-ietf-decrypt
+use a xchacha20-poly1305-ietf-encrypt
+use a xchacha20-poly1305-ietf-decrypt
+use a hmac-sha512-256-mac
+use a hmac-sha512-256-is-valid-mac
+use a xchacha20-poly1305-secretstream-push
+use a xchacha20-poly1305-secretstream-pull
 expect
 bind alpha 1
 event 1 alpha use aes256gcm-encrypt
@@ -125,4 +169,48 @@ event 1 alpha use mldsa87-private-sign
 event 1 alpha use mldsa87-public-verify
 event 1 alpha use x25519-derive
 event 1 alpha use x448-derive
+event 1 alpha use aes128-cmac-mac
+event 1 alpha use aes128-cmac-is-valid-mac
+event 1 alpha use aes256-cmac-mac
+event 1 alpha use aes256-cmac-is-valid-mac
+event 1 alpha use rsa-kem-raw-encapsulate
+event 1 alpha use rsa-kem-raw-decapsulate
+event 1 alpha use aes128ctr-encrypt
+event 1 alpha use aes128ctr-decrypt
+event 1 alpha use ecdh-p256-derive
+event 1 alpha use ecdh-unknown-derive
+event 1 alpha use ed25519ph-private-sign
+event 1 alpha use ed25519ph-public-verify
+event 1 alpha use edwards25519-multiply
+event 1 alpha use edwards25519-multiply-no-clamp
+event 1 alpha use edwards25519-multiply-base
+event 1 alpha use edwards25519-multiply-base-no-clamp
+event 1 alpha use ristretto255-multiply
+event 1 alpha use ristretto255-multiply-base
+event 1 alpha use x25519-blake2b-derive-client-session-keys
+event 1 alpha use x25519-blake2b-derive-server-session-keys
+event 1 alpha use curve25519-xsalsa20-poly1305-box-encrypt
+event 1 alpha use curve25519-xsalsa20-poly1305-box-decrypt
+event 1 alpha use curve25519-xsalsa20-poly1305-box-seal
+event 1 alpha use curve25519-xsalsa20-poly1305-box-open-sealed
+event 1 alpha use curve25519-xsalsa20-poly1305-box-precompute
+event 1 alpha use curve25519-xchacha20-poly1305-box-encrypt
+event 1 alpha use curve25519-xchacha20-poly1305-box-decrypt
+event 1 alpha use curve25519-xchacha20-poly1305-box-seal
+event 1 alpha use curve25519-xchacha20-poly1305-box-open-sealed
+event 1 alpha use curve25519-xchacha20-poly1305-box-precompute
+event 1 alpha use xsalsa20-poly1305-secretbox-encrypt
+event 1 alpha use xsalsa20-poly1305-secretbox-decrypt
+event 1 alpha use xchacha20-poly1305-secretbox-encrypt
+event 1 alpha use xchacha20-poly1305-secretbox-decrypt
+event 1 alpha use chacha20-poly1305-encrypt
+event 1 alpha use chacha20-poly1305-decrypt
+event 1 alpha use chacha20-poly1305-ietf-encrypt
+event 1 alpha use chacha20-poly1305-ietf-decrypt
+event 1 alpha use xchacha20-poly1305-ietf-encrypt
+event 1 alpha use xchacha20-poly1305-ietf-decrypt
+event 1 alpha use hmac-sha512-256-mac
+event 1 alpha use hmac-sha512-256-is-valid-mac
+event 1 alpha use xchacha20-poly1305-secretstream-push
+event 1 alpha use xchacha20-poly1305-secretstream-pull
 end

@@ -359,10 +359,250 @@ struct AtomInfo<X448Purpose> {
       {"deriveKey", "x448-derive"}}};
 };
 
-using AeadPurpose = std::variant<Aes256GcmPurpose, Aes256GcmSivPurpose, Aes128GcmPurpose>;
-using MacPurpose = std::variant<HmacSha256Purpose, SivMacPurpose>;
+enum class Aes128CmacPurpose : std::uint8_t { kMac, kVerify };
+template <>
+struct AtomInfo<Aes128CmacPurpose> {
+  static constexpr std::string_view kAlgorithm = "aes128-cmac";
+  static constexpr std::string_view kKind = "mac";
+  static constexpr std::array<Row, 2> kRows{{
+      {"mac", "aes128-cmac-mac"},
+      {"isValidMac", "aes128-cmac-is-valid-mac"}}};
+};
+
+enum class Aes256CmacPurpose : std::uint8_t { kMac, kVerify };
+template <>
+struct AtomInfo<Aes256CmacPurpose> {
+  static constexpr std::string_view kAlgorithm = "aes256-cmac";
+  static constexpr std::string_view kKind = "mac";
+  static constexpr std::array<Row, 2> kRows{{
+      {"mac", "aes256-cmac-mac"},
+      {"isValidMac", "aes256-cmac-is-valid-mac"}}};
+};
+
+enum class RsaKemRawPurpose : std::uint8_t { kEncapsulate, kDecapsulate };
+template <>
+struct AtomInfo<RsaKemRawPurpose> {
+  static constexpr std::string_view kAlgorithm = "rsa-kem-raw";
+  static constexpr std::string_view kKind = "kem";
+  static constexpr std::array<Row, 2> kRows{{
+      {"encapsulate", "rsa-kem-raw-encapsulate"},
+      {"decapsulate", "rsa-kem-raw-decapsulate"}}};
+};
+
+enum class Aes128CtrPurpose : std::uint8_t { kEncrypt, kDecrypt };
+template <>
+struct AtomInfo<Aes128CtrPurpose> {
+  static constexpr std::string_view kAlgorithm = "aes128ctr";
+  static constexpr std::string_view kKind = "cipher";
+  static constexpr std::array<Row, 2> kRows{{
+      {"encrypt", "aes128ctr-encrypt"},
+      {"decrypt", "aes128ctr-decrypt"}}};
+};
+
+enum class EcdhP256Purpose : std::uint8_t { kDerive };
+template <>
+struct AtomInfo<EcdhP256Purpose> {
+  static constexpr std::string_view kAlgorithm = "ecdh-p256";
+  static constexpr std::string_view kKind = "key-agreement";
+  static constexpr std::array<Row, 1> kRows{{
+      {"deriveKey", "ecdh-p256-derive"}}};
+};
+
+enum class EcdhUnknownPurpose : std::uint8_t { kDerive };
+template <>
+struct AtomInfo<EcdhUnknownPurpose> {
+  static constexpr std::string_view kAlgorithm = "ecdh-unknown";
+  static constexpr std::string_view kKind = "key-agreement";
+  static constexpr std::array<Row, 1> kRows{{
+      {"deriveKey", "ecdh-unknown-derive"}}};
+};
+
+enum class Ed25519phPrivatePurpose : std::uint8_t { kSign };
+template <>
+struct AtomInfo<Ed25519phPrivatePurpose> {
+  static constexpr std::string_view kAlgorithm = "ed25519ph-private";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 1> kRows{{
+      {"sign", "ed25519ph-private-sign"}}};
+};
+
+enum class Ed25519phPublicPurpose : std::uint8_t { kVerify };
+template <>
+struct AtomInfo<Ed25519phPublicPurpose> {
+  static constexpr std::string_view kAlgorithm = "ed25519ph-public";
+  static constexpr std::string_view kKind = "sign";
+  static constexpr std::array<Row, 1> kRows{{
+      {"verify", "ed25519ph-public-verify"}}};
+};
+
+enum class Edwards25519ScalarMultPurpose : std::uint8_t {
+    kMultiply,
+    kMultiplyNoClamp,
+    kMultiplyBase,
+    kMultiplyBaseNoClamp
+};
+template <>
+struct AtomInfo<Edwards25519ScalarMultPurpose> {
+  static constexpr std::string_view kAlgorithm = "edwards25519";
+  static constexpr std::string_view kKind = "scalar-multiplication";
+  static constexpr std::array<Row, 4> kRows{{
+      {"multiply", "edwards25519-multiply"},
+      {"multiplyNoClamp", "edwards25519-multiply-no-clamp"},
+      {"multiplyBase", "edwards25519-multiply-base"},
+      {"multiplyBaseNoClamp", "edwards25519-multiply-base-no-clamp"}}};
+};
+
+enum class Ristretto255ScalarMultPurpose : std::uint8_t { kMultiply, kMultiplyBase };
+template <>
+struct AtomInfo<Ristretto255ScalarMultPurpose> {
+  static constexpr std::string_view kAlgorithm = "ristretto255";
+  static constexpr std::string_view kKind = "scalar-multiplication";
+  static constexpr std::array<Row, 2> kRows{{
+      {"multiply", "ristretto255-multiply"},
+      {"multiplyBase", "ristretto255-multiply-base"}}};
+};
+
+enum class X25519Blake2bPurpose : std::uint8_t {
+    kDeriveClientSessionKeys,
+    kDeriveServerSessionKeys
+};
+template <>
+struct AtomInfo<X25519Blake2bPurpose> {
+  static constexpr std::string_view kAlgorithm = "x25519-blake2b";
+  static constexpr std::string_view kKind = "key-agreement";
+  static constexpr std::array<Row, 2> kRows{{
+      {"deriveClientSessionKeys", "x25519-blake2b-derive-client-session-keys"},
+      {"deriveServerSessionKeys", "x25519-blake2b-derive-server-session-keys"}}};
+};
+
+enum class Curve25519XSalsa20Poly1305BoxPurpose : std::uint8_t {
+    kEncrypt,
+    kDecrypt,
+    kSeal,
+    kOpenSealed,
+    kPrecompute
+};
+template <>
+struct AtomInfo<Curve25519XSalsa20Poly1305BoxPurpose> {
+  static constexpr std::string_view kAlgorithm = "curve25519-xsalsa20-poly1305-box";
+  static constexpr std::string_view kKind = "box";
+  static constexpr std::array<Row, 5> kRows{{
+      {"encrypt", "curve25519-xsalsa20-poly1305-box-encrypt"},
+      {"decrypt", "curve25519-xsalsa20-poly1305-box-decrypt"},
+      {"seal", "curve25519-xsalsa20-poly1305-box-seal"},
+      {"openSealed", "curve25519-xsalsa20-poly1305-box-open-sealed"},
+      {"precompute", "curve25519-xsalsa20-poly1305-box-precompute"}}};
+};
+
+enum class Curve25519XChaCha20Poly1305BoxPurpose : std::uint8_t {
+    kEncrypt,
+    kDecrypt,
+    kSeal,
+    kOpenSealed,
+    kPrecompute
+};
+template <>
+struct AtomInfo<Curve25519XChaCha20Poly1305BoxPurpose> {
+  static constexpr std::string_view kAlgorithm = "curve25519-xchacha20-poly1305-box";
+  static constexpr std::string_view kKind = "box";
+  static constexpr std::array<Row, 5> kRows{{
+      {"encrypt", "curve25519-xchacha20-poly1305-box-encrypt"},
+      {"decrypt", "curve25519-xchacha20-poly1305-box-decrypt"},
+      {"seal", "curve25519-xchacha20-poly1305-box-seal"},
+      {"openSealed", "curve25519-xchacha20-poly1305-box-open-sealed"},
+      {"precompute", "curve25519-xchacha20-poly1305-box-precompute"}}};
+};
+
+enum class XSalsa20Poly1305SecretBoxPurpose : std::uint8_t { kEncrypt, kDecrypt };
+template <>
+struct AtomInfo<XSalsa20Poly1305SecretBoxPurpose> {
+  static constexpr std::string_view kAlgorithm = "xsalsa20-poly1305-secretbox";
+  static constexpr std::string_view kKind = "secretbox";
+  static constexpr std::array<Row, 2> kRows{{
+      {"encrypt", "xsalsa20-poly1305-secretbox-encrypt"},
+      {"decrypt", "xsalsa20-poly1305-secretbox-decrypt"}}};
+};
+
+enum class XChaCha20Poly1305SecretBoxPurpose : std::uint8_t { kEncrypt, kDecrypt };
+template <>
+struct AtomInfo<XChaCha20Poly1305SecretBoxPurpose> {
+  static constexpr std::string_view kAlgorithm = "xchacha20-poly1305-secretbox";
+  static constexpr std::string_view kKind = "secretbox";
+  static constexpr std::array<Row, 2> kRows{{
+      {"encrypt", "xchacha20-poly1305-secretbox-encrypt"},
+      {"decrypt", "xchacha20-poly1305-secretbox-decrypt"}}};
+};
+
+enum class ChaCha20Poly1305Purpose : std::uint8_t { kEncrypt, kDecrypt };
+template <>
+struct AtomInfo<ChaCha20Poly1305Purpose> {
+  static constexpr std::string_view kAlgorithm = "chacha20-poly1305";
+  static constexpr std::string_view kKind = "aead";
+  static constexpr std::array<Row, 2> kRows{{
+      {"encrypt", "chacha20-poly1305-encrypt"},
+      {"decrypt", "chacha20-poly1305-decrypt"}}};
+};
+
+enum class ChaCha20Poly1305IetfPurpose : std::uint8_t { kEncrypt, kDecrypt };
+template <>
+struct AtomInfo<ChaCha20Poly1305IetfPurpose> {
+  static constexpr std::string_view kAlgorithm = "chacha20-poly1305-ietf";
+  static constexpr std::string_view kKind = "aead";
+  static constexpr std::array<Row, 2> kRows{{
+      {"encrypt", "chacha20-poly1305-ietf-encrypt"},
+      {"decrypt", "chacha20-poly1305-ietf-decrypt"}}};
+};
+
+enum class XChaCha20Poly1305IetfPurpose : std::uint8_t { kEncrypt, kDecrypt };
+template <>
+struct AtomInfo<XChaCha20Poly1305IetfPurpose> {
+  static constexpr std::string_view kAlgorithm = "xchacha20-poly1305-ietf";
+  static constexpr std::string_view kKind = "aead";
+  static constexpr std::array<Row, 2> kRows{{
+      {"encrypt", "xchacha20-poly1305-ietf-encrypt"},
+      {"decrypt", "xchacha20-poly1305-ietf-decrypt"}}};
+};
+
+enum class HmacSha512256Purpose : std::uint8_t { kMac, kVerify };
+template <>
+struct AtomInfo<HmacSha512256Purpose> {
+  static constexpr std::string_view kAlgorithm = "hmac-sha512-256";
+  static constexpr std::string_view kKind = "mac";
+  static constexpr std::array<Row, 2> kRows{{
+      {"mac", "hmac-sha512-256-mac"},
+      {"isValidMac", "hmac-sha512-256-is-valid-mac"}}};
+};
+
+enum class XChaCha20Poly1305SecretStreamPurpose : std::uint8_t { kPush, kPull };
+template <>
+struct AtomInfo<XChaCha20Poly1305SecretStreamPurpose> {
+  static constexpr std::string_view kAlgorithm = "xchacha20-poly1305-secretstream";
+  static constexpr std::string_view kKind = "secretstream";
+  static constexpr std::array<Row, 2> kRows{{
+      {"push", "xchacha20-poly1305-secretstream-push"},
+      {"pull", "xchacha20-poly1305-secretstream-pull"}}};
+};
+
+using AeadPurpose = std::variant<
+    Aes256GcmPurpose,
+    Aes256GcmSivPurpose,
+    Aes128GcmPurpose,
+    ChaCha20Poly1305Purpose,
+    ChaCha20Poly1305IetfPurpose,
+    XChaCha20Poly1305IetfPurpose>;
+using MacPurpose = std::variant<
+    HmacSha256Purpose,
+    SivMacPurpose,
+    Aes128CmacPurpose,
+    Aes256CmacPurpose,
+    HmacSha512256Purpose>;
 using KdfPurpose = std::variant<HkdfSha256Purpose>;
-using KeyAgreementPurpose = std::variant<X25519Purpose, X448Purpose>;
+using KeyAgreementPurpose = std::variant<
+    X25519Purpose,
+    X448Purpose,
+    EcdhP256Purpose,
+    EcdhUnknownPurpose,
+    X25519Blake2bPurpose>;
 using SignPurpose = std::variant<
     Ed25519PrivatePurpose,
     Ed25519PublicPurpose,
@@ -391,7 +631,21 @@ using SignPurpose = std::variant<
     MlDsa44PrivatePurpose,
     MlDsa44PublicPurpose,
     MlDsa87PrivatePurpose,
-    MlDsa87PublicPurpose>;
+    MlDsa87PublicPurpose,
+    Ed25519phPrivatePurpose,
+    Ed25519phPublicPurpose>;
+using CipherPurpose = std::variant<Aes128CtrPurpose>;
+using KemPurpose = std::variant<RsaKemRawPurpose>;
+using ScalarMultiplicationPurpose = std::variant<
+    Edwards25519ScalarMultPurpose,
+    Ristretto255ScalarMultPurpose>;
+using BoxPurpose = std::variant<
+    Curve25519XSalsa20Poly1305BoxPurpose,
+    Curve25519XChaCha20Poly1305BoxPurpose>;
+using SecretBoxPurpose = std::variant<
+    XSalsa20Poly1305SecretBoxPurpose,
+    XChaCha20Poly1305SecretBoxPurpose>;
+using SecretStreamPurpose = std::variant<XChaCha20Poly1305SecretStreamPurpose>;
 using AnyCryptoPurpose = std::variant<
     Aes256GcmPurpose,
     Aes256GcmSivPurpose,
@@ -428,7 +682,27 @@ using AnyCryptoPurpose = std::variant<
     MlDsa87PrivatePurpose,
     MlDsa87PublicPurpose,
     X25519Purpose,
-    X448Purpose>;
+    X448Purpose,
+    Aes128CmacPurpose,
+    Aes256CmacPurpose,
+    RsaKemRawPurpose,
+    Aes128CtrPurpose,
+    EcdhP256Purpose,
+    EcdhUnknownPurpose,
+    Ed25519phPrivatePurpose,
+    Ed25519phPublicPurpose,
+    Edwards25519ScalarMultPurpose,
+    Ristretto255ScalarMultPurpose,
+    X25519Blake2bPurpose,
+    Curve25519XSalsa20Poly1305BoxPurpose,
+    Curve25519XChaCha20Poly1305BoxPurpose,
+    XSalsa20Poly1305SecretBoxPurpose,
+    XChaCha20Poly1305SecretBoxPurpose,
+    ChaCha20Poly1305Purpose,
+    ChaCha20Poly1305IetfPurpose,
+    XChaCha20Poly1305IetfPurpose,
+    HmacSha512256Purpose,
+    XChaCha20Poly1305SecretStreamPurpose>;
 
 template <typename Atom, std::enable_if_t<std::is_enum_v<Atom>, int> = 0>
 constexpr std::string_view kind(Atom) {

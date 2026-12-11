@@ -70,6 +70,50 @@ fn all_atom_labels() -> Vec<&'static str> {
         MlDsa87PublicPurpose::Verify.label(),
         X25519Purpose::Derive.label(),
         X448Purpose::Derive.label(),
+        Aes128CmacPurpose::Mac.label(),
+        Aes128CmacPurpose::Verify.label(),
+        Aes256CmacPurpose::Mac.label(),
+        Aes256CmacPurpose::Verify.label(),
+        RsaKemRawPurpose::Encapsulate.label(),
+        RsaKemRawPurpose::Decapsulate.label(),
+        Aes128CtrPurpose::Encrypt.label(),
+        Aes128CtrPurpose::Decrypt.label(),
+        EcdhP256Purpose::Derive.label(),
+        EcdhUnknownPurpose::Derive.label(),
+        Ed25519phPrivatePurpose::Sign.label(),
+        Ed25519phPublicPurpose::Verify.label(),
+        Edwards25519ScalarMultPurpose::Multiply.label(),
+        Edwards25519ScalarMultPurpose::MultiplyNoClamp.label(),
+        Edwards25519ScalarMultPurpose::MultiplyBase.label(),
+        Edwards25519ScalarMultPurpose::MultiplyBaseNoClamp.label(),
+        Ristretto255ScalarMultPurpose::Multiply.label(),
+        Ristretto255ScalarMultPurpose::MultiplyBase.label(),
+        X25519Blake2bPurpose::DeriveClientSessionKeys.label(),
+        X25519Blake2bPurpose::DeriveServerSessionKeys.label(),
+        Curve25519XSalsa20Poly1305BoxPurpose::Encrypt.label(),
+        Curve25519XSalsa20Poly1305BoxPurpose::Decrypt.label(),
+        Curve25519XSalsa20Poly1305BoxPurpose::Seal.label(),
+        Curve25519XSalsa20Poly1305BoxPurpose::OpenSealed.label(),
+        Curve25519XSalsa20Poly1305BoxPurpose::Precompute.label(),
+        Curve25519XChaCha20Poly1305BoxPurpose::Encrypt.label(),
+        Curve25519XChaCha20Poly1305BoxPurpose::Decrypt.label(),
+        Curve25519XChaCha20Poly1305BoxPurpose::Seal.label(),
+        Curve25519XChaCha20Poly1305BoxPurpose::OpenSealed.label(),
+        Curve25519XChaCha20Poly1305BoxPurpose::Precompute.label(),
+        XSalsa20Poly1305SecretBoxPurpose::Encrypt.label(),
+        XSalsa20Poly1305SecretBoxPurpose::Decrypt.label(),
+        XChaCha20Poly1305SecretBoxPurpose::Encrypt.label(),
+        XChaCha20Poly1305SecretBoxPurpose::Decrypt.label(),
+        ChaCha20Poly1305Purpose::Encrypt.label(),
+        ChaCha20Poly1305Purpose::Decrypt.label(),
+        ChaCha20Poly1305IetfPurpose::Encrypt.label(),
+        ChaCha20Poly1305IetfPurpose::Decrypt.label(),
+        XChaCha20Poly1305IetfPurpose::Encrypt.label(),
+        XChaCha20Poly1305IetfPurpose::Decrypt.label(),
+        HmacSha512256Purpose::Mac.label(),
+        HmacSha512256Purpose::Verify.label(),
+        XChaCha20Poly1305SecretStreamPurpose::Push.label(),
+        XChaCha20Poly1305SecretStreamPurpose::Pull.label(),
     ]
 }
 
@@ -80,7 +124,7 @@ fn atom_labels_are_unique() {
     labels.sort_unstable();
     labels.dedup();
     assert_eq!(labels.len(), total);
-    assert_eq!(total, 61);
+    assert_eq!(total, 105);
 }
 
 #[test]

@@ -407,15 +407,265 @@ atom!(
     [(Derive, "deriveKey", "x448-derive"),]
 );
 
+atom!(
+    Aes128CmacPurpose,
+    "aes128-cmac",
+    "mac",
+    [
+        (Mac, "mac", "aes128-cmac-mac"),
+        (Verify, "isValidMac", "aes128-cmac-is-valid-mac"),
+    ]
+);
+
+atom!(
+    Aes256CmacPurpose,
+    "aes256-cmac",
+    "mac",
+    [
+        (Mac, "mac", "aes256-cmac-mac"),
+        (Verify, "isValidMac", "aes256-cmac-is-valid-mac"),
+    ]
+);
+
+atom!(
+    RsaKemRawPurpose,
+    "rsa-kem-raw",
+    "kem",
+    [
+        (Encapsulate, "encapsulate", "rsa-kem-raw-encapsulate"),
+        (Decapsulate, "decapsulate", "rsa-kem-raw-decapsulate"),
+    ]
+);
+
+atom!(
+    Aes128CtrPurpose,
+    "aes128ctr",
+    "cipher",
+    [
+        (Encrypt, "encrypt", "aes128ctr-encrypt"),
+        (Decrypt, "decrypt", "aes128ctr-decrypt"),
+    ]
+);
+
+atom!(
+    EcdhP256Purpose,
+    "ecdh-p256",
+    "key-agreement",
+    [(Derive, "deriveKey", "ecdh-p256-derive"),]
+);
+
+atom!(
+    EcdhUnknownPurpose,
+    "ecdh-unknown",
+    "key-agreement",
+    [(Derive, "deriveKey", "ecdh-unknown-derive"),]
+);
+
+atom!(
+    Ed25519phPrivatePurpose,
+    "ed25519ph-private",
+    "sign",
+    [(Sign, "sign", "ed25519ph-private-sign"),]
+);
+
+atom!(
+    Ed25519phPublicPurpose,
+    "ed25519ph-public",
+    "sign",
+    [(Verify, "verify", "ed25519ph-public-verify"),]
+);
+
+atom!(
+    Edwards25519ScalarMultPurpose,
+    "edwards25519",
+    "scalar-multiplication",
+    [
+        (Multiply, "multiply", "edwards25519-multiply"),
+        (
+            MultiplyNoClamp,
+            "multiplyNoClamp",
+            "edwards25519-multiply-no-clamp"
+        ),
+        (MultiplyBase, "multiplyBase", "edwards25519-multiply-base"),
+        (
+            MultiplyBaseNoClamp,
+            "multiplyBaseNoClamp",
+            "edwards25519-multiply-base-no-clamp"
+        ),
+    ]
+);
+
+atom!(
+    Ristretto255ScalarMultPurpose,
+    "ristretto255",
+    "scalar-multiplication",
+    [
+        (Multiply, "multiply", "ristretto255-multiply"),
+        (MultiplyBase, "multiplyBase", "ristretto255-multiply-base"),
+    ]
+);
+
+atom!(
+    X25519Blake2bPurpose,
+    "x25519-blake2b",
+    "key-agreement",
+    [
+        (
+            DeriveClientSessionKeys,
+            "deriveClientSessionKeys",
+            "x25519-blake2b-derive-client-session-keys"
+        ),
+        (
+            DeriveServerSessionKeys,
+            "deriveServerSessionKeys",
+            "x25519-blake2b-derive-server-session-keys"
+        ),
+    ]
+);
+
+atom!(
+    Curve25519XSalsa20Poly1305BoxPurpose,
+    "curve25519-xsalsa20-poly1305-box",
+    "box",
+    [
+        (
+            Encrypt,
+            "encrypt",
+            "curve25519-xsalsa20-poly1305-box-encrypt"
+        ),
+        (
+            Decrypt,
+            "decrypt",
+            "curve25519-xsalsa20-poly1305-box-decrypt"
+        ),
+        (Seal, "seal", "curve25519-xsalsa20-poly1305-box-seal"),
+        (
+            OpenSealed,
+            "openSealed",
+            "curve25519-xsalsa20-poly1305-box-open-sealed"
+        ),
+        (
+            Precompute,
+            "precompute",
+            "curve25519-xsalsa20-poly1305-box-precompute"
+        ),
+    ]
+);
+
+atom!(
+    Curve25519XChaCha20Poly1305BoxPurpose,
+    "curve25519-xchacha20-poly1305-box",
+    "box",
+    [
+        (
+            Encrypt,
+            "encrypt",
+            "curve25519-xchacha20-poly1305-box-encrypt"
+        ),
+        (
+            Decrypt,
+            "decrypt",
+            "curve25519-xchacha20-poly1305-box-decrypt"
+        ),
+        (Seal, "seal", "curve25519-xchacha20-poly1305-box-seal"),
+        (
+            OpenSealed,
+            "openSealed",
+            "curve25519-xchacha20-poly1305-box-open-sealed"
+        ),
+        (
+            Precompute,
+            "precompute",
+            "curve25519-xchacha20-poly1305-box-precompute"
+        ),
+    ]
+);
+
+atom!(
+    XSalsa20Poly1305SecretBoxPurpose,
+    "xsalsa20-poly1305-secretbox",
+    "secretbox",
+    [
+        (Encrypt, "encrypt", "xsalsa20-poly1305-secretbox-encrypt"),
+        (Decrypt, "decrypt", "xsalsa20-poly1305-secretbox-decrypt"),
+    ]
+);
+
+atom!(
+    XChaCha20Poly1305SecretBoxPurpose,
+    "xchacha20-poly1305-secretbox",
+    "secretbox",
+    [
+        (Encrypt, "encrypt", "xchacha20-poly1305-secretbox-encrypt"),
+        (Decrypt, "decrypt", "xchacha20-poly1305-secretbox-decrypt"),
+    ]
+);
+
+atom!(
+    ChaCha20Poly1305Purpose,
+    "chacha20-poly1305",
+    "aead",
+    [
+        (Encrypt, "encrypt", "chacha20-poly1305-encrypt"),
+        (Decrypt, "decrypt", "chacha20-poly1305-decrypt"),
+    ]
+);
+
+atom!(
+    ChaCha20Poly1305IetfPurpose,
+    "chacha20-poly1305-ietf",
+    "aead",
+    [
+        (Encrypt, "encrypt", "chacha20-poly1305-ietf-encrypt"),
+        (Decrypt, "decrypt", "chacha20-poly1305-ietf-decrypt"),
+    ]
+);
+
+atom!(
+    XChaCha20Poly1305IetfPurpose,
+    "xchacha20-poly1305-ietf",
+    "aead",
+    [
+        (Encrypt, "encrypt", "xchacha20-poly1305-ietf-encrypt"),
+        (Decrypt, "decrypt", "xchacha20-poly1305-ietf-decrypt"),
+    ]
+);
+
+atom!(
+    HmacSha512256Purpose,
+    "hmac-sha512-256",
+    "mac",
+    [
+        (Mac, "mac", "hmac-sha512-256-mac"),
+        (Verify, "isValidMac", "hmac-sha512-256-is-valid-mac"),
+    ]
+);
+
+atom!(
+    XChaCha20Poly1305SecretStreamPurpose,
+    "xchacha20-poly1305-secretstream",
+    "secretstream",
+    [
+        (Push, "push", "xchacha20-poly1305-secretstream-push"),
+        (Pull, "pull", "xchacha20-poly1305-secretstream-pull"),
+    ]
+);
+
 union!(AeadPurpose {
     Aes256Gcm(Aes256GcmPurpose),
     Aes256GcmSiv(Aes256GcmSivPurpose),
     Aes128Gcm(Aes128GcmPurpose),
+    ChaCha20Poly1305(ChaCha20Poly1305Purpose),
+    ChaCha20Poly1305Ietf(ChaCha20Poly1305IetfPurpose),
+    XChaCha20Poly1305Ietf(XChaCha20Poly1305IetfPurpose),
 });
 
 union!(MacPurpose {
     HmacSha256(HmacSha256Purpose),
     SivMac(SivMacPurpose),
+    Aes128Cmac(Aes128CmacPurpose),
+    Aes256Cmac(Aes256CmacPurpose),
+    HmacSha512256(HmacSha512256Purpose),
 });
 
 union!(KdfPurpose {
@@ -425,6 +675,9 @@ union!(KdfPurpose {
 union!(KeyAgreementPurpose {
     X25519(X25519Purpose),
     X448(X448Purpose),
+    EcdhP256(EcdhP256Purpose),
+    EcdhUnknown(EcdhUnknownPurpose),
+    X25519Blake2b(X25519Blake2bPurpose),
 });
 
 union!(SignPurpose {
@@ -456,6 +709,35 @@ union!(SignPurpose {
     MlDsa44Public(MlDsa44PublicPurpose),
     MlDsa87Private(MlDsa87PrivatePurpose),
     MlDsa87Public(MlDsa87PublicPurpose),
+    Ed25519phPrivate(Ed25519phPrivatePurpose),
+    Ed25519phPublic(Ed25519phPublicPurpose),
+});
+
+union!(CipherPurpose {
+    Aes128Ctr(Aes128CtrPurpose),
+});
+
+union!(KemPurpose {
+    RsaKemRaw(RsaKemRawPurpose),
+});
+
+union!(ScalarMultiplicationPurpose {
+    Edwards25519ScalarMult(Edwards25519ScalarMultPurpose),
+    Ristretto255ScalarMult(Ristretto255ScalarMultPurpose),
+});
+
+union!(BoxPurpose {
+    Curve25519XSalsa20Poly1305Box(Curve25519XSalsa20Poly1305BoxPurpose),
+    Curve25519XChaCha20Poly1305Box(Curve25519XChaCha20Poly1305BoxPurpose),
+});
+
+union!(SecretBoxPurpose {
+    XSalsa20Poly1305SecretBox(XSalsa20Poly1305SecretBoxPurpose),
+    XChaCha20Poly1305SecretBox(XChaCha20Poly1305SecretBoxPurpose),
+});
+
+union!(SecretStreamPurpose {
+    XChaCha20Poly1305SecretStream(XChaCha20Poly1305SecretStreamPurpose),
 });
 
 union!(AnyCryptoPurpose {
@@ -495,6 +777,26 @@ union!(AnyCryptoPurpose {
     MlDsa87Public(MlDsa87PublicPurpose),
     X25519(X25519Purpose),
     X448(X448Purpose),
+    Aes128Cmac(Aes128CmacPurpose),
+    Aes256Cmac(Aes256CmacPurpose),
+    RsaKemRaw(RsaKemRawPurpose),
+    Aes128Ctr(Aes128CtrPurpose),
+    EcdhP256(EcdhP256Purpose),
+    EcdhUnknown(EcdhUnknownPurpose),
+    Ed25519phPrivate(Ed25519phPrivatePurpose),
+    Ed25519phPublic(Ed25519phPublicPurpose),
+    Edwards25519ScalarMult(Edwards25519ScalarMultPurpose),
+    Ristretto255ScalarMult(Ristretto255ScalarMultPurpose),
+    X25519Blake2b(X25519Blake2bPurpose),
+    Curve25519XSalsa20Poly1305Box(Curve25519XSalsa20Poly1305BoxPurpose),
+    Curve25519XChaCha20Poly1305Box(Curve25519XChaCha20Poly1305BoxPurpose),
+    XSalsa20Poly1305SecretBox(XSalsa20Poly1305SecretBoxPurpose),
+    XChaCha20Poly1305SecretBox(XChaCha20Poly1305SecretBoxPurpose),
+    ChaCha20Poly1305(ChaCha20Poly1305Purpose),
+    ChaCha20Poly1305Ietf(ChaCha20Poly1305IetfPurpose),
+    XChaCha20Poly1305Ietf(XChaCha20Poly1305IetfPurpose),
+    HmacSha512256(HmacSha512256Purpose),
+    XChaCha20Poly1305SecretStream(XChaCha20Poly1305SecretStreamPurpose),
 });
 
 #[derive(Clone, PartialEq, Eq)]

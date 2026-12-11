@@ -4,9 +4,24 @@ A vocabulary of purposes for cryptographic operations, for use with `quilt-attri
 
 ## Contents
 
-- Atom purposes, one per operation, such as `Aes256GcmPurpose::Encrypt` or `Ed25519PublicPurpose::Verify`. Each atom has a `kind` (`aead`, `mac`, `kdf`, `sign`), an `algorithm`, an `operation`, and a unique `label`.
+- Atom purposes, such as `Aes256GcmPurpose::Encrypt` or `Ed25519PublicPurpose::Verify`. Each atom has a `kind`, an `algorithm`, an `operation`, and a unique `label`.
 - Union purposes, such as `AeadPurpose`, `MacPurpose`, `KdfPurpose`, `SignPurpose`, and `AnyCryptoPurpose`. Each union has `From` impls from its atoms, so a value tracked with a union accepts any of its atom purposes.
 - `PublicKey`, a plain byte wrapper with `Eq` and a `Debug` that shows the bytes. It is not secret.
+
+## Additional purpose families
+
+| Kind | Operations and distinctions |
+|---|---|
+| `mac` | AES-128 CMAC, AES-256 CMAC, and HMAC-SHA512/256 each distinguish MAC creation and verification. |
+| `cipher` | AES-128-CTR encryption and decryption are not AEAD purposes. |
+| `kem` | Raw RSA-KEM encapsulation and decapsulation are distinct from RSA encryption and signing. |
+| `key-agreement` | P-256 and unknown-curve ECDH are distinct from ECDSA. X25519-BLAKE2b client and server session-key derivation are distinct from raw X25519. |
+| `sign` | Ed25519ph signing and verification are distinct from pure Ed25519. |
+| `scalar-multiplication` | Edwards25519 and Ristretto255 distinguish base-point and arbitrary-point multiplication; Edwards25519 also distinguishes clamping. |
+| `box` | Curve25519-XSalsa20-Poly1305 and Curve25519-XChaCha20-Poly1305 distinguish encryption, decryption, sealing, opening a sealed box, and key precomputation. Combined, detached, and precomputed-key forms of encryption/decryption share the same operation labels. |
+| `secretbox` | XSalsa20-Poly1305 and XChaCha20-Poly1305 secretbox operations are distinct from the public-key box and AEAD APIs. |
+| `aead` | Original ChaCha20-Poly1305, IETF ChaCha20-Poly1305, and IETF XChaCha20-Poly1305 have separate encryption/decryption labels. |
+| `secretstream` | XChaCha20-Poly1305 push and pull are distinct from one-shot AEAD. Bind the origin at setup and carry it to push/pull rather than recording setup as another use. |
 
 ## Usage
 

@@ -110,6 +110,76 @@ fn purpose_from_label(label: &str) -> AnyCryptoPurpose {
         "mldsa87-public-verify" => MlDsa87PublicPurpose::Verify.into(),
         "x25519-derive" => X25519Purpose::Derive.into(),
         "x448-derive" => X448Purpose::Derive.into(),
+        "aes128-cmac-mac" => Aes128CmacPurpose::Mac.into(),
+        "aes128-cmac-is-valid-mac" => Aes128CmacPurpose::Verify.into(),
+        "aes256-cmac-mac" => Aes256CmacPurpose::Mac.into(),
+        "aes256-cmac-is-valid-mac" => Aes256CmacPurpose::Verify.into(),
+        "rsa-kem-raw-encapsulate" => RsaKemRawPurpose::Encapsulate.into(),
+        "rsa-kem-raw-decapsulate" => RsaKemRawPurpose::Decapsulate.into(),
+        "aes128ctr-encrypt" => Aes128CtrPurpose::Encrypt.into(),
+        "aes128ctr-decrypt" => Aes128CtrPurpose::Decrypt.into(),
+        "ecdh-p256-derive" => EcdhP256Purpose::Derive.into(),
+        "ecdh-unknown-derive" => EcdhUnknownPurpose::Derive.into(),
+        "ed25519ph-private-sign" => Ed25519phPrivatePurpose::Sign.into(),
+        "ed25519ph-public-verify" => Ed25519phPublicPurpose::Verify.into(),
+        "edwards25519-multiply" => Edwards25519ScalarMultPurpose::Multiply.into(),
+        "edwards25519-multiply-no-clamp" => Edwards25519ScalarMultPurpose::MultiplyNoClamp.into(),
+        "edwards25519-multiply-base" => Edwards25519ScalarMultPurpose::MultiplyBase.into(),
+        "edwards25519-multiply-base-no-clamp" => {
+            Edwards25519ScalarMultPurpose::MultiplyBaseNoClamp.into()
+        }
+        "ristretto255-multiply" => Ristretto255ScalarMultPurpose::Multiply.into(),
+        "ristretto255-multiply-base" => Ristretto255ScalarMultPurpose::MultiplyBase.into(),
+        "x25519-blake2b-derive-client-session-keys" => {
+            X25519Blake2bPurpose::DeriveClientSessionKeys.into()
+        }
+        "x25519-blake2b-derive-server-session-keys" => {
+            X25519Blake2bPurpose::DeriveServerSessionKeys.into()
+        }
+        "curve25519-xsalsa20-poly1305-box-encrypt" => {
+            Curve25519XSalsa20Poly1305BoxPurpose::Encrypt.into()
+        }
+        "curve25519-xsalsa20-poly1305-box-decrypt" => {
+            Curve25519XSalsa20Poly1305BoxPurpose::Decrypt.into()
+        }
+        "curve25519-xsalsa20-poly1305-box-seal" => {
+            Curve25519XSalsa20Poly1305BoxPurpose::Seal.into()
+        }
+        "curve25519-xsalsa20-poly1305-box-open-sealed" => {
+            Curve25519XSalsa20Poly1305BoxPurpose::OpenSealed.into()
+        }
+        "curve25519-xsalsa20-poly1305-box-precompute" => {
+            Curve25519XSalsa20Poly1305BoxPurpose::Precompute.into()
+        }
+        "curve25519-xchacha20-poly1305-box-encrypt" => {
+            Curve25519XChaCha20Poly1305BoxPurpose::Encrypt.into()
+        }
+        "curve25519-xchacha20-poly1305-box-decrypt" => {
+            Curve25519XChaCha20Poly1305BoxPurpose::Decrypt.into()
+        }
+        "curve25519-xchacha20-poly1305-box-seal" => {
+            Curve25519XChaCha20Poly1305BoxPurpose::Seal.into()
+        }
+        "curve25519-xchacha20-poly1305-box-open-sealed" => {
+            Curve25519XChaCha20Poly1305BoxPurpose::OpenSealed.into()
+        }
+        "curve25519-xchacha20-poly1305-box-precompute" => {
+            Curve25519XChaCha20Poly1305BoxPurpose::Precompute.into()
+        }
+        "xsalsa20-poly1305-secretbox-encrypt" => XSalsa20Poly1305SecretBoxPurpose::Encrypt.into(),
+        "xsalsa20-poly1305-secretbox-decrypt" => XSalsa20Poly1305SecretBoxPurpose::Decrypt.into(),
+        "xchacha20-poly1305-secretbox-encrypt" => XChaCha20Poly1305SecretBoxPurpose::Encrypt.into(),
+        "xchacha20-poly1305-secretbox-decrypt" => XChaCha20Poly1305SecretBoxPurpose::Decrypt.into(),
+        "chacha20-poly1305-encrypt" => ChaCha20Poly1305Purpose::Encrypt.into(),
+        "chacha20-poly1305-decrypt" => ChaCha20Poly1305Purpose::Decrypt.into(),
+        "chacha20-poly1305-ietf-encrypt" => ChaCha20Poly1305IetfPurpose::Encrypt.into(),
+        "chacha20-poly1305-ietf-decrypt" => ChaCha20Poly1305IetfPurpose::Decrypt.into(),
+        "xchacha20-poly1305-ietf-encrypt" => XChaCha20Poly1305IetfPurpose::Encrypt.into(),
+        "xchacha20-poly1305-ietf-decrypt" => XChaCha20Poly1305IetfPurpose::Decrypt.into(),
+        "hmac-sha512-256-mac" => HmacSha512256Purpose::Mac.into(),
+        "hmac-sha512-256-is-valid-mac" => HmacSha512256Purpose::Verify.into(),
+        "xchacha20-poly1305-secretstream-push" => XChaCha20Poly1305SecretStreamPurpose::Push.into(),
+        "xchacha20-poly1305-secretstream-pull" => XChaCha20Poly1305SecretStreamPurpose::Pull.into(),
         other => panic!("unknown purpose label {other:?}"),
     }
 }
@@ -141,11 +211,13 @@ fn run(commands: &[String]) -> Vec<String> {
             ["sink", "recording"] => sink = Some(recorder),
             ["sink", "null"] => sink = Some(null),
             ["tracked", name, origin, hex] => {
-                let value = Tracked::new(from_hex(hex), Origin::new(*origin), sink.expect("sink set"));
+                let value =
+                    Tracked::new(from_hex(hex), Origin::new(*origin), sink.expect("sink set"));
                 vars.insert(name.to_string(), Slot::Tracked(value));
             }
             ["enforced", name, origin, hex] => {
-                let value = Enforced::new(from_hex(hex), Origin::new(*origin), sink.expect("sink set"));
+                let value =
+                    Enforced::new(from_hex(hex), Origin::new(*origin), sink.expect("sink set"));
                 vars.insert(name.to_string(), Slot::Enforced(value));
             }
             ["use", name, label] => {
@@ -191,7 +263,9 @@ fn run(commands: &[String]) -> Vec<String> {
                     Slot::Tracked(t) => t.declassify(reason),
                     Slot::Enforced(e) => e.declassify(reason),
                 };
-                log.lock().unwrap().push(format!("value {}", to_hex(&value)));
+                log.lock()
+                    .unwrap()
+                    .push(format!("value {}", to_hex(&value)));
             }
             other => panic!("unknown command {other:?}"),
         }
