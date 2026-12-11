@@ -5,7 +5,7 @@
 // License, Version 2.0 found in the LICENSE-APACHE file in the root directory
 // of this source tree. You may select, at your option, one of the above-listed licenses.
 
-use aes_gcm::AeadInPlace;
+use aes_gcm::aead::AeadInOut;
 use aes_gcm::Aes256Gcm;
 use aes_gcm::KeyInit;
 use aes_gcm::aead::Nonce;
@@ -68,7 +68,7 @@ impl FrameCipher {
 
     pub(crate) fn seal(&self, index: u32, flags: Flags, buf: &mut [u8]) -> [u8; TAG_LEN] {
         self.cipher
-            .encrypt_in_place_detached(&self.nonce(index, flags), self.aad(flags), buf)
+            .encrypt_inout_detached(&self.nonce(index, flags), self.aad(flags), buf.into())
             .expect("should succeed: FrameSize keeps frames far below the AES-GCM length limit")
             .into()
     }
@@ -87,10 +87,10 @@ impl FrameCipher {
         tag: &[u8; TAG_LEN],
     ) -> Result<(), Error> {
         self.cipher
-            .decrypt_in_place_detached(
+            .decrypt_inout_detached(
                 &self.nonce(index, flags),
                 self.aad(flags),
-                buf,
+                buf.into(),
                 &(*tag).into(),
             )
             .map_err(|_| Error::Authentication)

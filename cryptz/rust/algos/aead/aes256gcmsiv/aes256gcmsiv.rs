@@ -11,7 +11,7 @@
 
 use aead::Aead;
 use aead::AeadError;
-use aes_gcm_siv::aead::AeadInPlace;
+use aes_gcm_siv::aead::AeadInOut;
 use aes_gcm_siv::aead::KeyInit;
 
 const KEY_LEN: usize = 32;
@@ -50,9 +50,12 @@ impl Aead for Aes256GcmSiv {
 
         let ciphertext = &mut ciphertext[..plaintext.len()];
         ciphertext.copy_from_slice(plaintext);
+        let Ok(nonce) = aes_gcm_siv::Nonce::try_from(nonce) else {
+            return false;
+        };
         let Ok(computed) = self
             .cipher
-            .encrypt_in_place_detached(nonce.into(), aad, ciphertext)
+            .encrypt_inout_detached(&nonce, aad, ciphertext.into())
         else {
             return false;
         };
@@ -74,11 +77,17 @@ impl Aead for Aes256GcmSiv {
             return false;
         }
 
+        let Ok(nonce) = aes_gcm_siv::Nonce::try_from(nonce) else {
+            return false;
+        };
+        let Ok(tag) = aes_gcm_siv::Tag::try_from(tag) else {
+            return false;
+        };
         let opened = &mut plaintext[..ciphertext.len()];
         opened.copy_from_slice(ciphertext);
         if self
             .cipher
-            .decrypt_in_place_detached(nonce.into(), aad, opened, tag.into())
+            .decrypt_inout_detached(&nonce, aad, opened.into(), &tag)
             .is_err()
         {
             plaintext.fill(0);

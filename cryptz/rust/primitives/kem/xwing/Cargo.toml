@@ -20,3 +20,4 @@ zeroize.workspace = true
 
 [dev-dependencies]
 hex.workspace = true
+shake = "0.1.0"
