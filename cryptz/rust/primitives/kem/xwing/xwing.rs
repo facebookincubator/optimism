@@ -9,13 +9,17 @@
 
 use kem::Kem;
 use ml_kem::B32;
-use ml_kem::Ciphertext;
-use ml_kem::EncapsulateDeterministic;
-use ml_kem::Encoded;
-use ml_kem::EncodedSizeUser;
-use ml_kem::KemCore;
-use ml_kem::MlKem768;
-use ml_kem::kem::Decapsulate;
+use ml_kem::Decapsulate;
+#[expect(deprecated, reason = "the 2432-byte X-Wing secret key embeds the expanded ML-KEM-768 key")]
+use ml_kem::ExpandedKeyEncoding;
+use ml_kem::Key;
+use ml_kem::KeyExport;
+use ml_kem::Seed;
+use ml_kem::ml_kem_768::Ciphertext;
+use ml_kem::ml_kem_768::DecapsulationKey;
+use ml_kem::ml_kem_768::EncapsulationKey;
+#[expect(deprecated, reason = "the 2432-byte X-Wing secret key embeds the expanded ML-KEM-768 key")]
+use ml_kem::ml_kem_768::ExpandedDecapsulationKey;
 use sha3::Digest;
 use sha3::Sha3_256;
 use x25519_dalek::PublicKey;
@@ -32,13 +36,10 @@ pub const ENCAPS_SEED_SIZE: usize = 64;
 const ML_KEM_PK_SIZE: usize = 1184;
 const ML_KEM_SK_SIZE: usize = 2400;
 const ML_KEM_CT_SIZE: usize = 1088;
-const ML_KEM_SEED_HALF_SIZE: usize = 32;
+const ML_KEM_SEED_SIZE: usize = 64;
 const ML_KEM_ENCAPS_SEED_SIZE: usize = 32;
 const X25519_KEY_SIZE: usize = 32;
 const LABEL: [u8; 6] = [0x5c, 0x2e, 0x2f, 0x2f, 0x5e, 0x5c];
-
-type DecapsulationKey = <MlKem768 as KemCore>::DecapsulationKey;
-type EncapsulationKey = <MlKem768 as KemCore>::EncapsulationKey;
 
 pub struct XWing;
 
@@ -63,15 +64,18 @@ impl Kem for XWing {
         let (ml_sk, x_sk) = sk.split_at(ML_KEM_SK_SIZE);
         let (ml_ct, x_ct) = ct.split_at(ML_KEM_CT_SIZE);
 
-        let Ok(ml_sk) = Encoded::<DecapsulationKey>::try_from(ml_sk) else {
+        #[expect(deprecated, reason = "the 2432-byte X-Wing secret key embeds the expanded ML-KEM-768 key")]
+        let Ok(ml_sk) = ExpandedDecapsulationKey::try_from(ml_sk) else {
             return false;
         };
-        let Ok(ml_ct) = Ciphertext::<MlKem768>::try_from(ml_ct) else {
+        let Ok(ml_ct) = Ciphertext::try_from(ml_ct) else {
             return false;
         };
-        let Ok(ml_ss) = DecapsulationKey::from_bytes(&ml_sk).decapsulate(&ml_ct) else {
+        #[expect(deprecated, reason = "the 2432-byte X-Wing secret key embeds the expanded ML-KEM-768 key")]
+        let Ok(dk) = DecapsulationKey::from_expanded_bytes(&ml_sk) else {
             return false;
         };
+        let ml_ss = dk.decapsulate(&ml_ct);
 
         let x_sk = StaticSecret::from(*key32(x_sk));
         let x_pk = PublicKey::from(&x_sk);
@@ -90,17 +94,18 @@ pub fn generate_key_pair_from_seed(seed: &[u8], sk: &mut [u8], pk: &mut [u8]) ->
     {
         return false;
     }
-    let (d, rest) = seed.split_at(ML_KEM_SEED_HALF_SIZE);
-    let (z, x_seed) = rest.split_at(ML_KEM_SEED_HALF_SIZE);
-    let (Ok(d), Ok(z)) = (B32::try_from(d), B32::try_from(z)) else {
+    let (ml_seed, x_seed) = seed.split_at(ML_KEM_SEED_SIZE);
+    let Ok(ml_seed) = Seed::try_from(ml_seed) else {
         return false;
     };
-    let (dk, ek) = MlKem768::generate_deterministic(&d, &z);
+    let dk = DecapsulationKey::from_seed(ml_seed);
+    let ek = dk.encapsulation_key();
 
     let (ml_sk, x_sk) = sk.split_at_mut(ML_KEM_SK_SIZE);
     let (ml_pk, x_pk) = pk.split_at_mut(ML_KEM_PK_SIZE);
-    ml_sk.copy_from_slice(&dk.as_bytes());
-    ml_pk.copy_from_slice(&ek.as_bytes());
+    #[expect(deprecated, reason = "the 2432-byte X-Wing secret key embeds the expanded ML-KEM-768 key")]
+    ml_sk.copy_from_slice(&dk.to_expanded_bytes());
+    ml_pk.copy_from_slice(&ek.to_bytes());
     x_sk.copy_from_slice(x_seed);
     x_pk.copy_from_slice(PublicKey::from(&StaticSecret::from(*key32(x_seed))).as_bytes());
     true
@@ -119,16 +124,13 @@ pub fn encapsulate_from_seed(pk: &[u8], seed: &[u8], ct: &mut [u8], ss: &mut [u8
     let (ml_pk, x_pk) = pk.split_at(ML_KEM_PK_SIZE);
     let (ml_ct, x_ct) = ct.split_at_mut(ML_KEM_CT_SIZE);
 
-    let (Ok(ml_pk), Ok(m)) = (
-        Encoded::<EncapsulationKey>::try_from(ml_pk),
-        B32::try_from(m),
-    ) else {
+    let (Ok(ml_pk), Ok(m)) = (Key::<EncapsulationKey>::try_from(ml_pk), B32::try_from(m)) else {
         return false;
     };
-    let Ok((ml_ct_out, ml_ss)) = EncapsulationKey::from_bytes(&ml_pk).encapsulate_deterministic(&m)
-    else {
+    let Ok(ek) = EncapsulationKey::new(&ml_pk) else {
         return false;
     };
+    let (ml_ct_out, ml_ss) = ek.encapsulate_deterministic(&m);
     ml_ct.copy_from_slice(&ml_ct_out);
 
     let eph = StaticSecret::from(*key32(x_eph));
@@ -164,10 +166,10 @@ mod test_vectors;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sha3::Shake256;
-    use sha3::digest::ExtendableOutput;
-    use sha3::digest::Update;
-    use sha3::digest::XofReader;
+    use shake::Shake256;
+    use shake::ExtendableOutput;
+    use shake::Update;
+    use shake::XofReader;
 
     fn key_pair() -> (Vec<u8>, Vec<u8>) {
         let mut sk = vec![0u8; PRIVATE_KEY_SIZE];

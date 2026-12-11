@@ -48,18 +48,18 @@ sivmac = { package = "cryptz-sivmac", version = "0.1.1", path = "algos/mac/sivma
 structs = { package = "cryptz-structs", version = "0.1.1", path = "structs" }
 xwing = { package = "cryptz-xwing", version = "0.1.1", path = "primitives/kem/xwing" }
 
-aes = { version = "0.8.1", features = ["zeroize"] }
-aes-gcm = { version = "0.10.3", default-features = false, features = ["aes", "alloc", "zeroize"] }
-aes-gcm-siv = "0.11.1"
-getrandom = { version = "0.3.4", default-features = false }
-ghash = { version = "0.5.1", default-features = false, features = ["zeroize"] }
+aes = { version = "0.9.4", features = ["zeroize"] }
+aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc", "zeroize"] }
+aes-gcm-siv = "0.12.0"
+getrandom = { version = "0.4.3", default-features = false }
+ghash = { version = "0.6.0", default-features = false, features = ["zeroize"] }
 hex = { version = "0.4.3", default-features = false, features = ["alloc"] }
-hkdf = "0.12"
-hmac = { version = "0.12", default-features = false }
-ml-kem = { version = "0.2", default-features = false, features = ["deterministic"] }
-polyval = { version = "0.6.2", default-features = false, features = ["zeroize"] }
-sha2 = { version = "0.10.6", default-features = false }
-sha3 = { version = "0.10", default-features = false }
+hkdf = "0.13.0"
+hmac = { version = "0.13.0", default-features = false }
+ml-kem = { version = "0.3.4", default-features = false, features = ["hazmat"] }
+polyval = { version = "0.7.3", default-features = false, features = ["zeroize"] }
+sha2 = { version = "0.11.0", default-features = false }
+sha3 = { version = "0.12.0", default-features = false }
 thiserror = { version = "2.0.21", default-features = false }
-x25519-dalek = { version = "2", default-features = false, features = ["static_secrets", "zeroize"] }
-zeroize = { version = "1.9.0", default-features = false, features = ["alloc", "derive", "simd"] }
+x25519-dalek = { version = "3.0.0", default-features = false, features = ["static_secrets", "zeroize"] }
+zeroize = { version = "1.9.1", default-features = false, features = ["alloc", "derive", "simd"] }

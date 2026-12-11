@@ -7,6 +7,7 @@
 
 #![cfg_attr(not(test), no_std)]
 
+use hmac::KeyInit as _;
 use hmac::Mac as _;
 use mac::Mac;
 use mac::MacError;

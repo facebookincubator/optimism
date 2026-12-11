@@ -3,6 +3,7 @@
 ## [0.1.1] - Unreleased
 
 - Republish of 0.1.0.
+- Port to ml-kem 0.3; the X-Wing key and ciphertext encodings are unchanged.
 
 ## [0.1.0]
 
